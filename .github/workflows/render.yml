@@ -1,0 +1,63 @@
+name: Render video (Remotion)
+
+on:
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: "Output scale (1 = 1920x1080, 0.5 = 960x540 draft)"
+        default: "1"
+      frames:
+        description: "Optional frame range for a quick test, e.g. 16301-16900 (empty = full video)"
+        default: ""
+      concurrency:
+        description: "Parallel browser tabs"
+        default: "4"
+  push:
+    tags: ["v*"]
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: System libraries for headless Chrome
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libasound2t64 libxrandr2 libxkbcommon-x11-0 libxfixes3 libxcomposite1 libxdamage1 libgbm-dev fonts-noto-core
+
+      - run: npm ci
+      - run: npx remotion browser ensure
+
+      - name: Render
+        env:
+          SCALE: ${{ github.event.inputs.scale || '1' }}
+          FRAMES: ${{ github.event.inputs.frames || '' }}
+          CONC: ${{ github.event.inputs.concurrency || '4' }}
+        run: |
+          mkdir -p out
+          ARGS="--codec=h264 --scale=$SCALE --concurrency=$CONC --audio-codec=aac --audio-bitrate=192k --timeout=120000"
+          if [ -n "$FRAMES" ]; then ARGS="$ARGS --frames=$FRAMES"; fi
+          npx remotion render src/remotion/index.ts Episode out/opochoy-kari-bou.mp4 $ARGS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opochoy-kari-bou-video
+          path: out/opochoy-kari-bou.mp4
+          retention-days: 30
+
+      - name: Publish release (tag pushes / full renders)
+        if: ${{ github.event.inputs.frames == '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="video-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" out/opochoy-kari-bou.mp4 --title "অপচয়কারী বউ – render #${GITHUB_RUN_NUMBER}" --notes "Full render with Bangla voice-over, SFX and ambience." 

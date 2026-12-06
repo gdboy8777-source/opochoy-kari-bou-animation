@@ -1,0 +1,6 @@
+node_modules
+dist
+out
+tools/master.wav
+.DS_Store
+assets-source/*.wav
