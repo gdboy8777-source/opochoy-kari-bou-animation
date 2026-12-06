@@ -1,1 +1,560 @@
-[{"id":"open","amb":"hospital","start":0,"end":2386,"cues":[{"f":627,"sfx":"door","vol":0.9},{"f":910,"sfx":"paper","vol":0.8},{"f":164,"sfx":"cloth","vol":0.5}]},{"id":"wedding","amb":"day","start":2386,"end":2558,"cues":[{"f":2386,"sfx":"hen","vol":0.5},{"f":2476,"sfx":"hen","vol":0.35}]},{"id":"work","amb":"day","start":2558,"end":3043,"cues":[{"f":2708,"sfx":"metal","vol":0.6},{"f":2783,"sfx":"metal","vol":0.5},{"f":2843,"sfx":"zap","vol":0.5}]},{"id":"family","amb":"day","start":3043,"end":3406,"cues":[{"f":3043,"sfx":"hen","vol":0.4},{"f":3223,"sfx":"hen","vol":0.3},{"f":3313,"sfx":"hen","vol":0.3}]},{"id":"ledger-kitchen","amb":"kitchen","start":3406,"end":3660,"cues":[{"f":3421,"sfx":"pot","vol":0.5},{"f":3526,"sfx":"paper","vol":0.5}]},{"id":"wages","amb":"room","start":3660,"end":4603,"cues":[{"f":3666,"sfx":"door","vol":0.7},{"f":3768,"sfx":"notes","vol":0.7},{"f":3976,"sfx":"paper","vol":0.6}]},{"id":"kitchen","amb":"kitchen","start":4603,"end":6862,"cues":[{"f":4609,"sfx":"door","vol":0.5},{"f":4779,"sfx":"pot","vol":0.4},{"f":5694,"sfx":"thud","vol":0.4},{"f":6754,"sfx":"paper","vol":0.6}]},{"id":"remit-a","amb":"room","start":6862,"end":6997,"cues":[{"f":6874,"sfx":"notes","vol":0.6}]},{"id":"remit-b","amb":"day","start":6997,"end":7452,"cues":[{"f":7042,"sfx":"cough","vol":0.5},{"f":7233,"sfx":"cough","vol":0.45},{"f":6997,"sfx":"hen","vol":0.4}]},{"id":"remit-c","amb":"room","start":7452,"end":8977,"cues":[{"f":7467,"sfx":"notes","vol":0.5},{"f":7741,"sfx":"door","vol":0.7}]},{"id":"night-talk","amb":"night","start":8977,"end":10755,"cues":[{"f":8986,"sfx":"door","vol":0.6},{"f":9007,"sfx":"cloth","vol":0.4}]},{"id":"eid","amb":"day","start":10755,"end":12035,"cues":[{"f":10755,"sfx":"hen","vol":0.4},{"f":11878,"sfx":"notes","vol":0.6}]},{"id":"bazaar","amb":"road","start":12035,"end":12133,"cues":[]},{"id":"vigil","amb":"night","start":12133,"end":12246,"cues":[{"f":12148,"sfx":"cough","vol":0.4}]},{"id":"label","amb":"room","start":12246,"end":13030,"cues":[]},{"id":"bank","amb":"bank","start":13030,"end":13832,"cues":[{"f":13090,"sfx":"door","vol":0.5},{"f":13196,"sfx":"stamp","vol":0.8},{"f":13244,"sfx":"stamp","vol":0.7}]},{"id":"passbook-keeper","amb":"room","start":13832,"end":14488,"cues":[{"f":13862,"sfx":"paper","vol":0.6}]},{"id":"night-work","amb":"night","start":14488,"end":15086,"cues":[{"f":14638,"sfx":"metal","vol":0.5},{"f":14864,"sfx":"notes","vol":0.6},{"f":14906,"sfx":"notes","vol":0.6},{"f":14945,"sfx":"notes","vol":0.6}]},{"id":"plan","amb":"night","start":15086,"end":15729,"cues":[{"f":15086,"sfx":"cloth","vol":0.3}]},{"id":"accident","amb":"road","start":15729,"end":16301,"cues":[{"f":15753,"sfx":"bike","vol":0.9,"dur":150},{"f":15999,"sfx":"horn","vol":0.9},{"f":16035,"sfx":"skid","vol":0.8},{"f":16051,"sfx":"crash","vol":1},{"f":16087,"sfx":"thud","vol":0.8},{"f":16111,"sfx":"bike","vol":0.5,"dur":100},{"f":16252,"sfx":"bike","vol":0.5,"dur":80}]},{"id":"hospital","amb":"hospital","start":16301,"end":18765,"cues":[{"f":16316,"sfx":"door","vol":0.5},{"f":16406,"sfx":"monitor","vol":0.4}]},{"id":"discovery","amb":"hospital","start":18765,"end":22752,"cues":[{"f":18789,"sfx":"door","vol":0.6},{"f":19040,"sfx":"paper","vol":0.8},{"f":20517,"sfx":"paper","vol":0.8},{"f":22459,"sfx":"paper","vol":0.7}]},{"id":"bedside","amb":"hospital","start":22752,"end":26017,"cues":[{"f":22758,"sfx":"monitor","vol":0.4},{"f":24844,"sfx":"cloth","vol":0.4}]},{"id":"bank-draw","amb":"bank","start":26017,"end":26316,"cues":[{"f":26029,"sfx":"door","vol":0.5},{"f":26191,"sfx":"stamp","vol":0.8},{"f":26227,"sfx":"notes","vol":0.7}]},{"id":"treatment","amb":"hospital","start":26316,"end":26420,"cues":[{"f":26316,"sfx":"monitor","vol":0.4}]},{"id":"ma-alone","amb":"hospital","start":26420,"end":27033,"cues":[{"f":26420,"sfx":"monitor","vol":0.3}]},{"id":"home-again","amb":"day","start":27033,"end":29505,"cues":[{"f":27033,"sfx":"hen","vol":0.4},{"f":27093,"sfx":"door","vol":0.4}]},{"id":"two-books","amb":"room","start":29505,"end":31080,"cues":[{"f":30149,"sfx":"paper","vol":0.6},{"f":30334,"sfx":"door","vol":0.5}]},{"id":"reflection","amb":"night","start":31080,"end":33703,"cues":[{"f":31080,"sfx":"cloth","vol":0.3}]}]
+[
+  {
+    "id": "open",
+    "amb": "hospital",
+    "start": 0,
+    "end": 2386,
+    "cues": [
+      {
+        "f": 627,
+        "sfx": "door",
+        "vol": 0.9
+      },
+      {
+        "f": 910,
+        "sfx": "paper",
+        "vol": 0.8
+      },
+      {
+        "f": 164,
+        "sfx": "cloth",
+        "vol": 0.5
+      }
+    ]
+  },
+  {
+    "id": "wedding",
+    "amb": "day",
+    "start": 2386,
+    "end": 2558,
+    "cues": [
+      {
+        "f": 2386,
+        "sfx": "hen",
+        "vol": 0.5
+      },
+      {
+        "f": 2476,
+        "sfx": "hen",
+        "vol": 0.35
+      }
+    ]
+  },
+  {
+    "id": "work",
+    "amb": "day",
+    "start": 2558,
+    "end": 3043,
+    "cues": [
+      {
+        "f": 2708,
+        "sfx": "metal",
+        "vol": 0.6
+      },
+      {
+        "f": 2783,
+        "sfx": "metal",
+        "vol": 0.5
+      },
+      {
+        "f": 2843,
+        "sfx": "zap",
+        "vol": 0.5
+      }
+    ]
+  },
+  {
+    "id": "family",
+    "amb": "day",
+    "start": 3043,
+    "end": 3406,
+    "cues": [
+      {
+        "f": 3043,
+        "sfx": "hen",
+        "vol": 0.4
+      },
+      {
+        "f": 3223,
+        "sfx": "hen",
+        "vol": 0.3
+      },
+      {
+        "f": 3313,
+        "sfx": "hen",
+        "vol": 0.3
+      }
+    ]
+  },
+  {
+    "id": "ledger-kitchen",
+    "amb": "kitchen",
+    "start": 3406,
+    "end": 3660,
+    "cues": [
+      {
+        "f": 3421,
+        "sfx": "pot",
+        "vol": 0.5
+      },
+      {
+        "f": 3526,
+        "sfx": "paper",
+        "vol": 0.5
+      }
+    ]
+  },
+  {
+    "id": "wages",
+    "amb": "room",
+    "start": 3660,
+    "end": 4603,
+    "cues": [
+      {
+        "f": 3666,
+        "sfx": "door",
+        "vol": 0.7
+      },
+      {
+        "f": 3768,
+        "sfx": "notes",
+        "vol": 0.7
+      },
+      {
+        "f": 3976,
+        "sfx": "paper",
+        "vol": 0.6
+      }
+    ]
+  },
+  {
+    "id": "kitchen",
+    "amb": "kitchen",
+    "start": 4603,
+    "end": 6862,
+    "cues": [
+      {
+        "f": 4609,
+        "sfx": "door",
+        "vol": 0.5
+      },
+      {
+        "f": 4779,
+        "sfx": "pot",
+        "vol": 0.4
+      },
+      {
+        "f": 5694,
+        "sfx": "thud",
+        "vol": 0.4
+      },
+      {
+        "f": 6754,
+        "sfx": "paper",
+        "vol": 0.6
+      }
+    ]
+  },
+  {
+    "id": "remit-a",
+    "amb": "room",
+    "start": 6862,
+    "end": 6997,
+    "cues": [
+      {
+        "f": 6874,
+        "sfx": "notes",
+        "vol": 0.6
+      }
+    ]
+  },
+  {
+    "id": "remit-b",
+    "amb": "day",
+    "start": 6997,
+    "end": 7452,
+    "cues": [
+      {
+        "f": 7042,
+        "sfx": "cough",
+        "vol": 0.5
+      },
+      {
+        "f": 7233,
+        "sfx": "cough",
+        "vol": 0.45
+      },
+      {
+        "f": 6997,
+        "sfx": "hen",
+        "vol": 0.4
+      }
+    ]
+  },
+  {
+    "id": "remit-c",
+    "amb": "room",
+    "start": 7452,
+    "end": 8977,
+    "cues": [
+      {
+        "f": 7467,
+        "sfx": "notes",
+        "vol": 0.5
+      },
+      {
+        "f": 7741,
+        "sfx": "door",
+        "vol": 0.7
+      }
+    ]
+  },
+  {
+    "id": "night-talk",
+    "amb": "night",
+    "start": 8977,
+    "end": 10755,
+    "cues": [
+      {
+        "f": 8986,
+        "sfx": "door",
+        "vol": 0.6
+      },
+      {
+        "f": 9007,
+        "sfx": "cloth",
+        "vol": 0.4
+      }
+    ]
+  },
+  {
+    "id": "eid",
+    "amb": "day",
+    "start": 10755,
+    "end": 12035,
+    "cues": [
+      {
+        "f": 10755,
+        "sfx": "hen",
+        "vol": 0.4
+      },
+      {
+        "f": 11878,
+        "sfx": "notes",
+        "vol": 0.6
+      }
+    ]
+  },
+  {
+    "id": "bazaar",
+    "amb": "road",
+    "start": 12035,
+    "end": 12133,
+    "cues": []
+  },
+  {
+    "id": "vigil",
+    "amb": "night",
+    "start": 12133,
+    "end": 12246,
+    "cues": [
+      {
+        "f": 12148,
+        "sfx": "cough",
+        "vol": 0.4
+      }
+    ]
+  },
+  {
+    "id": "label",
+    "amb": "room",
+    "start": 12246,
+    "end": 13030,
+    "cues": []
+  },
+  {
+    "id": "bank",
+    "amb": "bank",
+    "start": 13030,
+    "end": 13832,
+    "cues": [
+      {
+        "f": 13090,
+        "sfx": "door",
+        "vol": 0.5
+      },
+      {
+        "f": 13196,
+        "sfx": "stamp",
+        "vol": 0.8
+      },
+      {
+        "f": 13244,
+        "sfx": "stamp",
+        "vol": 0.7
+      }
+    ]
+  },
+  {
+    "id": "passbook-keeper",
+    "amb": "room",
+    "start": 13832,
+    "end": 14488,
+    "cues": [
+      {
+        "f": 13862,
+        "sfx": "paper",
+        "vol": 0.6
+      }
+    ]
+  },
+  {
+    "id": "night-work",
+    "amb": "night",
+    "start": 14488,
+    "end": 15086,
+    "cues": [
+      {
+        "f": 14638,
+        "sfx": "metal",
+        "vol": 0.5
+      },
+      {
+        "f": 14864,
+        "sfx": "notes",
+        "vol": 0.6
+      },
+      {
+        "f": 14906,
+        "sfx": "notes",
+        "vol": 0.6
+      },
+      {
+        "f": 14945,
+        "sfx": "notes",
+        "vol": 0.6
+      }
+    ]
+  },
+  {
+    "id": "plan",
+    "amb": "night",
+    "start": 15086,
+    "end": 15729,
+    "cues": [
+      {
+        "f": 15086,
+        "sfx": "cloth",
+        "vol": 0.3
+      }
+    ]
+  },
+  {
+    "id": "accident",
+    "amb": "road",
+    "start": 15729,
+    "end": 16301,
+    "cues": [
+      {
+        "f": 15753,
+        "sfx": "bike",
+        "vol": 0.9,
+        "dur": 150
+      },
+      {
+        "f": 15999,
+        "sfx": "horn",
+        "vol": 0.9
+      },
+      {
+        "f": 16035,
+        "sfx": "skid",
+        "vol": 0.8
+      },
+      {
+        "f": 16051,
+        "sfx": "crash",
+        "vol": 1
+      },
+      {
+        "f": 16087,
+        "sfx": "thud",
+        "vol": 0.8
+      },
+      {
+        "f": 16111,
+        "sfx": "bike",
+        "vol": 0.5,
+        "dur": 100
+      },
+      {
+        "f": 16252,
+        "sfx": "bike",
+        "vol": 0.5,
+        "dur": 80
+      }
+    ]
+  },
+  {
+    "id": "hospital",
+    "amb": "hospital",
+    "start": 16301,
+    "end": 18765,
+    "cues": [
+      {
+        "f": 16316,
+        "sfx": "door",
+        "vol": 0.5
+      },
+      {
+        "f": 16406,
+        "sfx": "monitor",
+        "vol": 0.4
+      }
+    ]
+  },
+  {
+    "id": "discovery",
+    "amb": "hospital",
+    "start": 18765,
+    "end": 22752,
+    "cues": [
+      {
+        "f": 18789,
+        "sfx": "door",
+        "vol": 0.6
+      },
+      {
+        "f": 19040,
+        "sfx": "paper",
+        "vol": 0.8
+      },
+      {
+        "f": 20517,
+        "sfx": "paper",
+        "vol": 0.8
+      },
+      {
+        "f": 22459,
+        "sfx": "paper",
+        "vol": 0.7
+      }
+    ]
+  },
+  {
+    "id": "bedside",
+    "amb": "hospital",
+    "start": 22752,
+    "end": 26017,
+    "cues": [
+      {
+        "f": 22758,
+        "sfx": "monitor",
+        "vol": 0.4
+      },
+      {
+        "f": 24844,
+        "sfx": "cloth",
+        "vol": 0.4
+      }
+    ]
+  },
+  {
+    "id": "bank-draw",
+    "amb": "bank",
+    "start": 26017,
+    "end": 26316,
+    "cues": [
+      {
+        "f": 26029,
+        "sfx": "door",
+        "vol": 0.5
+      },
+      {
+        "f": 26191,
+        "sfx": "stamp",
+        "vol": 0.8
+      },
+      {
+        "f": 26227,
+        "sfx": "notes",
+        "vol": 0.7
+      }
+    ]
+  },
+  {
+    "id": "treatment",
+    "amb": "hospital",
+    "start": 26316,
+    "end": 26420,
+    "cues": [
+      {
+        "f": 26316,
+        "sfx": "monitor",
+        "vol": 0.4
+      }
+    ]
+  },
+  {
+    "id": "ma-alone",
+    "amb": "hospital",
+    "start": 26420,
+    "end": 27033,
+    "cues": [
+      {
+        "f": 26420,
+        "sfx": "monitor",
+        "vol": 0.3
+      }
+    ]
+  },
+  {
+    "id": "home-again",
+    "amb": "day",
+    "start": 27033,
+    "end": 29505,
+    "cues": [
+      {
+        "f": 27033,
+        "sfx": "hen",
+        "vol": 0.4
+      },
+      {
+        "f": 27093,
+        "sfx": "door",
+        "vol": 0.4
+      }
+    ]
+  },
+  {
+    "id": "two-books",
+    "amb": "room",
+    "start": 29505,
+    "end": 31080,
+    "cues": [
+      {
+        "f": 30149,
+        "sfx": "paper",
+        "vol": 0.6
+      },
+      {
+        "f": 30334,
+        "sfx": "cloth",
+        "vol": 0.4
+      }
+    ]
+  },
+  {
+    "id": "reflection",
+    "amb": "night",
+    "start": 31080,
+    "end": 33703,
+    "cues": [
+      {
+        "f": 31080,
+        "sfx": "cloth",
+        "vol": 0.3
+      }
+    ]
+  }
+]

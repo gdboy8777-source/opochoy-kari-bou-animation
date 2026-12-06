@@ -770,12 +770,15 @@ const Wh = {
     });
   },
   Rj = ({ id: t, frame: r, st: o }) => {
+    if (o.visible === !1) return null;
     const i = Wh[t],
       s = t.length * 7,
+      lLie = Math.abs(o.rot) > 45,
       c = 1 + Math.sin(r / 21 + s) * 0.013,
-      m = o.rot === 0 && o.sit < 0.5 ? Math.sin(r / 67 + s) * 3 + bn(t + "w", r / 50, 2) * 2 : 0,
+      m = !lLie && o.sit < 0.5 ? Math.sin(r / 67 + s) * 3 + bn(t + "w", r / 50, 2) * 2 : 0,
       p = o.walk ? Math.sin(o.walk * 0.42) : 0,
-      h = o.walk ? Math.abs(p) * -7 : 0,
+      cl = o.climb ? Math.sin(o.climb * 0.36) : 0,
+      h = o.walk ? Math.abs(p) * -7 : o.climb ? Math.abs(cl) * -4 : 0,
       v = n6("L", o.arms.L),
       b = n6("R", o.arms.R),
       x = o.sit * 70,
@@ -783,24 +786,30 @@ const Wh = {
       C = i.bottom === "trousers",
       E = i.bottom === "frock",
       k = S ? -48 : E ? -92 : -52,
-      j = C ? i.bottomColor : i.skin;
+      j = C ? i.bottomColor : i.skin,
+      elevSit = o.sit > 0.5 && o.y < 720;
     return u.jsxs("g", {
       transform: `translate(${o.x},${o.y}) rotate(${o.rot}) scale(${o.scale * i.size})`,
       children: [
-        u.jsx("ellipse", {
-          cx: 0,
-          cy: 6,
-          rx: 92,
-          ry: 15,
-          fill: Oe.shadow,
-          transform: o.rot !== 0 ? "rotate(" + -o.rot + ")" : void 0,
-        }),
+        !lLie &&
+          u.jsx("ellipse", {
+            cx: 0,
+            cy: elevSit ? -8 : 6,
+            rx: elevSit ? 66 : 92 - o.sit * 14,
+            ry: elevSit ? 10 : 15 - o.sit * 2,
+            fill: Oe.shadow,
+            opacity: elevSit ? 0.55 : 1,
+          }),
         u.jsxs("g", {
           transform: `rotate(${o.lean},0,0) translate(${m},${h})`,
           children: [
             [-1, 1].map((A) => {
-              const T = p * 18 * A,
-                R = o.walk ? Math.max(0, p * A) * 12 : 0;
+              const T = p * 18 * A - o.sit * A * 4,
+                R = o.walk
+                  ? Math.max(0, p * A) * 12
+                  : o.climb
+                    ? (cl * A * 0.5 + 0.5) * 22
+                    : o.sit * 8;
               return u.jsxs(
                 "g",
                 {
@@ -810,7 +819,7 @@ const Wh = {
                       x: -7,
                       y: -70,
                       width: 14,
-                      height: 64,
+                      height: 64 - o.sit * 8,
                       rx: 5,
                       fill: j,
                       stroke: Ee,
@@ -828,7 +837,19 @@ const Wh = {
             u.jsxs("g", {
               transform: `translate(0,${x})`,
               children: [
+                o.sit > 0.4 &&
+                  u.jsx("ellipse", {
+                    cx: 0,
+                    cy: -72,
+                    rx: 58,
+                    ry: 16 * o.sit,
+                    fill: i.bottomColor,
+                    stroke: Ee,
+                    strokeWidth: 4,
+                  }),
                 i.cane &&
+                  !lLie &&
+                  o.sit < 0.4 &&
                   u.jsxs("g", {
                     children: [
                       u.jsx("path", {
@@ -1032,6 +1053,7 @@ const Wh = {
                     strokeWidth: 4,
                     fill: "none",
                   }),
+                u.jsx(jj, { id: t, look: i, f: r, st: o }),
                 u.jsxs("g", {
                   children: [
                     u.jsx(o6, { side: "L", arm: o.arms.L, look: i }),
@@ -1048,7 +1070,6 @@ const Wh = {
                     transform: `translate(${b.x},${b.y})`,
                     children: u.jsx(r6, { name: o.items.R, f: r }),
                   }),
-                u.jsx(jj, { id: t, look: i, f: r, st: o }),
               ],
             }),
           ],
@@ -1148,13 +1169,15 @@ const Hr = (t, r, o) => t + (r - t) * o,
     Qt(t, [r, o], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Ht.inOut(Ht.quad) });
 function Qh(t, r) {
   const o = t.keys,
-    i = (k, j = 0, A = 0) => ({
+    i = (k, j = 0, A = 0, cl = 0) => ({
       x: k.x,
       y: k.y,
       scale: k.scale ?? 1,
       rot: k.rot ?? 0,
       sit: k.sit ? 1 : 0,
+      visible: k.visible ?? !0,
       walk: j,
+      climb: cl,
       lean: A,
     });
   if (r <= o[0].f) return i(o[0]);
@@ -1168,27 +1191,37 @@ function Qh(t, r) {
     v = Oj(h),
     b = Math.abs(p.x - m.x) + Math.abs(p.y - m.y) > 8,
     x = !!p.walk && b && h > 0.02 && h < 0.98,
+    cl = !!p.climb && b && h > 0.02 && h < 0.98,
     S = m.sit ? 1 : 0,
     C = p.sit ? 1 : 0,
-    E = S === C ? S : Hr(S, C, Rl(r, m.f, m.f + 14));
+    E = S === C ? S : Hr(S, C, Rl(r, m.f, Math.min(p.f, m.f + 18)));
   return {
     x: Hr(m.x, p.x, v),
     y: Hr(m.y, p.y, v),
     scale: Hr(m.scale ?? 1, p.scale ?? 1, v),
     rot: Hr(m.rot ?? 0, p.rot ?? 0, v),
     sit: E,
+    visible: (h < 1 ? m.visible : p.visible) ?? !0,
     walk: x ? r - m.f + 1 : 0,
-    lean: x ? Math.sign(p.x - m.x) * 3 : 0,
+    climb: cl ? r - m.f + 1 : 0,
+    lean: x ? Math.sign(p.x - m.x) * 3 : cl ? -2 : 0,
   };
 }
 const Iy = (t) => Wh[t].size;
 function ya(t, r) {
-  const o = Qh(t, r);
-  return { x: o.x, y: o.y - (zy - o.sit * 70) * o.scale * Iy(t.id) };
+  const o = Qh(t, r),
+    i = (zy - o.sit * 70) * o.scale * Iy(t.id),
+    s = (o.rot * Math.PI) / 180;
+  return { x: o.x + Math.sin(s) * i, y: o.y - Math.cos(s) * i };
 }
 function Nj(t, r) {
-  const o = Qh(t, r);
-  return { x: o.x, y: o.y - (548 - o.sit * 70) * o.scale * Iy(t.id) };
+  const o = Qh(t, r),
+    i = (548 - o.sit * 70) * o.scale * Iy(t.id),
+    s = (o.rot * Math.PI) / 180;
+  return {
+    x: o.x + Math.sin(s) * i,
+    y: o.y - Math.cos(s) * i - (Math.abs(o.rot) > 45 ? 68 * o.scale : 0),
+  };
 }
 function $y(t, r) {
   let o = "neutral";
@@ -1356,7 +1389,13 @@ function qj(t, r, o) {
   const i = Qh(r, o),
     s = $y(r, o),
     c = zj(r.id, o),
-    m = {};
+    m = {},
+    arms = Hj(r, o, c);
+  if (i.climb) {
+    const sw = Math.sin(i.climb * 0.36) * 22;
+    arms.L = { a: 136 + sw, b: 14 };
+    arms.R = { a: 136 - sw, b: 14 };
+  }
   for (const p of r.items ?? []) o >= p.f0 && o < p.f1 && (m[p.hand] = p.item);
   return {
     x: i.x,
@@ -1364,9 +1403,11 @@ function qj(t, r, o) {
     scale: i.scale,
     rot: i.rot,
     sit: i.sit,
+    visible: i.visible,
     walk: i.walk,
+    climb: i.climb,
     lean: i.lean,
-    arms: Hj(r, o, c),
+    arms,
     items: m,
     em: _j(r, o),
     emotion: s,
@@ -1433,7 +1474,21 @@ function Vy(t, r, o = 84) {
   }
   return { text: s[0], i: 0, n: 1, local: 0, from: i.s, to: i.e };
 }
-const Cc = {
+const SPEAKER_BN = {
+    ma: "মা",
+    rehana: "রেহানা",
+    jalal: "জালাল",
+    narrator: "ছোট ভাই",
+    sohel: "সোহেল",
+    doctor: "ডাক্তার",
+    clerk: "ব্যাংক কর্মকর্তা",
+    nani: "রেহানার মা",
+    woman1: "পাশের ভাবি",
+    girl: "খুকি",
+    man1: "পথচারী",
+    man2: "পথচারী",
+  },
+  Cc = {
     position: "relative",
     boxSizing: "border-box",
     background: Oe.paper,
@@ -1443,19 +1498,39 @@ const Cc = {
     fontWeight: 600,
     color: Oe.ink,
   },
-  nR = ({ f: t, u: r, head: o, accent: i }) => {
+  nR = ({ f: t, u: r, head: o, who: wId, accent: i }) => {
     const s = An[r],
       c = Vy(r, t, 96),
       m = c.from - 3,
       p = r === 0 ? s.e + 12 : s.e + 14;
     if (t < s.s - 4 || t > p) return null;
     const h = [...c.text].length,
-      v = tr(h * 25 + 100, 300, 900),
-      x = Math.ceil((h * 24) / (v - 80)) * 56 + 46,
+      $ = h > 56 ? 34 : 39,
+      v = tr(h * 23 + 128, 320, 820),
+      lines = Math.max(1, Math.ceil((h * ($ * 0.68)) / (v - 68))),
+      x = Math.round(lines * ($ * 1.44) + 56),
+      minTop = 84,
       S = v / 2,
-      C = tr(o.x, 36 + S, $n - 36 - S),
-      E = tr(o.y - 26, x + 40, Pn - 190),
-      k = tr(o.x - (C - S), 56, v - 56),
+      aboveOk = o.y - 24 - x >= minTop,
+      sideMode =
+        !aboveOk && o.x < $n * 0.52 && o.x + 110 + v <= $n - 36
+          ? "right"
+          : !aboveOk && o.x >= $n * 0.48 && o.x - 110 - v >= 36
+            ? "left"
+            : "above",
+      C =
+        sideMode === "right"
+          ? Math.round(o.x + 110) + S
+          : sideMode === "left"
+            ? Math.round(o.x - 110 - v) + S
+            : tr(o.x, 36 + S, $n - 36 - S),
+      E =
+        sideMode === "above"
+          ? tr(o.y - 24, x + minTop, Pn - 180)
+          : tr(Math.round(o.y + 8) + x, x + minTop, Pn - 160),
+      k = tr(o.x - (C - S), 54, v - 54),
+      tailOff = tr((o.x - (C - S + k)) * 0.28, -22, 22),
+      tailY = tr(Math.round(o.y + 42 - (E - x)), 28, Math.max(32, x - 28)),
       j = ii({
         frame: t - Math.max(m, s.s - 3),
         fps: li,
@@ -1469,11 +1544,11 @@ const Cc = {
       T =
         c.i > 0 ? ii({ frame: t - c.from, fps: li, config: { damping: 14, stiffness: 220, mass: 0.5 } }) : 1,
       R = (0.45 + j * 0.55) * (0.92 + A * 0.08) * (0.96 + T * 0.04),
-      N = bn("bub" + r, t / 22, 0) * 0.9,
+      N = bn("bub" + r, t / 22, 0) * 0.75,
       D = c.text.split(" "),
       F = tr(c.local / 0.8, 0, 1),
       _ = Math.ceil(F * D.length),
-      $ = h > 60 ? 38 : 44;
+      spName = SPEAKER_BN[wId];
     return u.jsx("div", {
       style: {
         position: "absolute",
@@ -1482,48 +1557,90 @@ const Cc = {
         width: v,
         opacity: A,
         transform: `rotate(${N}deg) scale(${R})`,
-        transformOrigin: `${k}px calc(100% + 38px)`,
+        transformOrigin:
+          sideMode === "right"
+            ? `-30px ${tailY}px`
+            : sideMode === "left"
+              ? `calc(100% + 30px) ${tailY}px`
+              : `${k}px calc(100% + 36px)`,
       },
       children: u.jsxs("div", {
         style: {
           ...Cc,
-          minHeight: x,
-          padding: "18px 32px 20px",
-          borderRadius: 38,
+          padding: "20px 30px 18px",
+          borderRadius: 34,
           fontSize: $,
-          lineHeight: 1.36,
+          lineHeight: 1.38,
         },
         children: [
-          u.jsx("div", {
-            style: {
-              position: "absolute",
-              left: 22,
-              top: -2,
-              width: 60,
-              height: 9,
-              borderRadius: 6,
-              background: i,
-              transform: "translateY(-50%)",
-            },
-          }),
+          spName &&
+            u.jsx("div", {
+              style: {
+                position: "absolute",
+                left: 24,
+                top: -22,
+                background: i || "#3f6a56",
+                color: "#fffaf0",
+                border: `3.5px solid ${Oe.ink}`,
+                borderRadius: 999,
+                padding: "2px 18px 3px",
+                fontSize: 22,
+                lineHeight: 1.25,
+                fontWeight: 700,
+                boxShadow: "2px 3px 0 rgba(43,29,51,0.2)",
+              },
+              children: spName,
+            }),
           D.map((Q, Y) =>
             u.jsxs("span", { style: { opacity: Y < _ ? 1 : 0, transition: "none" }, children: [Q, " "] }, Y),
           ),
-          u.jsxs("svg", {
-            width: 64,
-            height: 44,
-            style: { position: "absolute", left: k - 32, top: "100%", marginTop: -3, overflow: "visible" },
-            children: [
-              u.jsx("path", {
-                d: "M 4,0 L 32,40 L 60,0 Z",
-                fill: Oe.paper,
-                stroke: Oe.ink,
-                strokeWidth: 5,
-                strokeLinejoin: "round",
-              }),
-              u.jsx("rect", { x: 7, y: -6, width: 50, height: 9, fill: Oe.paper }),
-            ],
-          }),
+          sideMode === "above"
+            ? u.jsxs("svg", {
+                width: 72,
+                height: 42,
+                style: { position: "absolute", left: k - 36, top: "100%", marginTop: -3, overflow: "visible" },
+                children: [
+                  u.jsx("path", {
+                    d: `M 12,0 L ${36 + tailOff},36 L 60,0 Z`,
+                    fill: Oe.paper,
+                    stroke: Oe.ink,
+                    strokeWidth: 5,
+                    strokeLinejoin: "round",
+                  }),
+                  u.jsx("rect", { x: 14, y: -6, width: 44, height: 9, fill: Oe.paper }),
+                ],
+              })
+            : sideMode === "right"
+              ? u.jsxs("svg", {
+                  width: 38,
+                  height: 52,
+                  style: { position: "absolute", left: -35, top: tailY - 26, overflow: "visible" },
+                  children: [
+                    u.jsx("path", {
+                      d: "M 36,8 L 2,26 L 36,44 Z",
+                      fill: Oe.paper,
+                      stroke: Oe.ink,
+                      strokeWidth: 5,
+                      strokeLinejoin: "round",
+                    }),
+                    u.jsx("rect", { x: 33, y: 11, width: 9, height: 30, fill: Oe.paper }),
+                  ],
+                })
+              : u.jsxs("svg", {
+                  width: 38,
+                  height: 52,
+                  style: { position: "absolute", left: "100%", marginLeft: -3, top: tailY - 26, overflow: "visible" },
+                  children: [
+                    u.jsx("path", {
+                      d: "M 2,8 L 36,26 L 2,44 Z",
+                      fill: Oe.paper,
+                      stroke: Oe.ink,
+                      strokeWidth: 5,
+                      strokeLinejoin: "round",
+                    }),
+                    u.jsx("rect", { x: -6, y: 11, width: 9, height: 30, fill: Oe.paper }),
+                  ],
+                }),
         ],
       }),
     });
@@ -1568,7 +1685,8 @@ const Cc = {
       }),
     });
   },
-  rR = ({ f: t, head: r, accent: o }) => {
+  rR = ({ f: t, head: r, accent: o, hideCap: hc }) => {
+    if (hc) return null;
     const i = df(t);
     if (i < 0) return null;
     const s = An[i];
@@ -2644,6 +2762,8 @@ const Cc = {
         }),
         u.jsx(ps, { x: 60, y: 300, w: 820, h: 400, seed: "yardwall", color: "#4a2d18", n: 14 }),
         u.jsx(je, { x: 20, y: 650, width: 920, height: 50, fill: "#a98466" }),
+        u.jsx(je, { x: 430, y: 634, width: 180, height: 22, rx: 6, fill: "#8a5a38", strokeWidth: 4 }),
+        u.jsx(je, { x: 442, y: 626, width: 156, height: 10, rx: 4, fill: "#d9b37c", strokeWidth: 3.5 }),
         [70, 300, 560, 840].map((c) =>
           u.jsx(je, { x: c, y: 300, width: 22, height: 360, fill: "#8a5a38" }, c),
         ),
@@ -3005,7 +3125,7 @@ const Cc = {
         u.jsx(oo, { x: t + r / 2, y: 222, size: 38, children: o }),
       ],
     }),
-  qy = ({ f: t, variant: r = "day" }) => {
+  qy = ({ f: t, variant: r = "day", noTraffic: nT = !1 }) => {
     const o = r === "dusk",
       i = ((t * 3.2 + 300) % 3e3) - 500;
     return u.jsxs("g", {
@@ -3059,47 +3179,48 @@ const Cc = {
           strokeWidth: 4,
           fill: "none",
         }),
-        u.jsxs("g", {
-          transform: `translate(${i},760)`,
-          children: [
-            u.jsx("ellipse", { cy: 80, rx: 120, ry: 10, fill: Oe.shadow }),
-            [-60, 70].map((s) =>
-              u.jsxs(
-                "g",
-                {
-                  transform: `translate(${s},56) rotate(${t * 14})`,
-                  children: [
-                    u.jsx("circle", { r: 26, fill: "none", stroke: te, strokeWidth: 5 }),
-                    u.jsx("line", { x1: -26, x2: 26, stroke: te, strokeWidth: 3 }),
-                    u.jsx("line", { y1: -26, y2: 26, stroke: te, strokeWidth: 3 }),
-                  ],
-                },
-                s,
+        !nT &&
+          u.jsxs("g", {
+            transform: `translate(${i},760)`,
+            children: [
+              u.jsx("ellipse", { cy: 80, rx: 120, ry: 10, fill: Oe.shadow }),
+              [-60, 70].map((s) =>
+                u.jsxs(
+                  "g",
+                  {
+                    transform: `translate(${s},56) rotate(${t * 14})`,
+                    children: [
+                      u.jsx("circle", { r: 26, fill: "none", stroke: te, strokeWidth: 5 }),
+                      u.jsx("line", { x1: -26, x2: 26, stroke: te, strokeWidth: 3 }),
+                      u.jsx("line", { y1: -26, y2: 26, stroke: te, strokeWidth: 3 }),
+                    ],
+                  },
+                  s,
+                ),
               ),
-            ),
-            u.jsx("path", {
-              d: "M -70,40 L -60,-10 H 60 L 80,40 Z",
-              fill: "#d9503f",
-              stroke: te,
-              strokeWidth: 5,
-              strokeLinejoin: "round",
-            }),
-            u.jsx("path", {
-              d: "M -60,-10 Q -10,-110 70,-30 Z",
-              fill: "#f2b84b",
-              stroke: te,
-              strokeWidth: 5,
-              strokeLinejoin: "round",
-            }),
-            u.jsx("circle", { cx: -96, cy: -24, r: 14, fill: "#c28d62", stroke: te, strokeWidth: 4 }),
-            u.jsx("path", {
-              d: "M -100,-8 L -92,40 L -76,40 L -76,-8 Z",
-              fill: "#6a8f7a",
-              stroke: te,
-              strokeWidth: 4,
-            }),
-          ],
-        }),
+              u.jsx("path", {
+                d: "M -70,40 L -60,-10 H 60 L 80,40 Z",
+                fill: "#d9503f",
+                stroke: te,
+                strokeWidth: 5,
+                strokeLinejoin: "round",
+              }),
+              u.jsx("path", {
+                d: "M -60,-10 Q -10,-110 70,-30 Z",
+                fill: "#f2b84b",
+                stroke: te,
+                strokeWidth: 5,
+                strokeLinejoin: "round",
+              }),
+              u.jsx("circle", { cx: -96, cy: -24, r: 14, fill: "#c28d62", stroke: te, strokeWidth: 4 }),
+              u.jsx("path", {
+                d: "M -100,-8 L -92,40 L -76,40 L -76,-8 Z",
+                fill: "#6a8f7a",
+                stroke: te,
+                strokeWidth: 4,
+              }),
+            ],
+          }),
         o && u.jsx("rect", { x: -400, y: -400, width: 2720, height: 1600, fill: "#d9733a", opacity: 0.14 }),
       ],
     });
@@ -3117,12 +3238,12 @@ const Cc = {
   Ul = (t) => {
     const r = Zh();
     return t < r.vanStop
-      ? Qt(t, [r.vanIn, r.vanStop], [-520, 1280], {
+      ? Qt(t, [r.vanIn, r.vanStop], [-520, 1380], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
           easing: Ht.out(Ht.cubic),
         })
-      : Qt(t, [r.vanGo, r.vanOut], [1280, 2500], {
+      : Qt(t, [r.vanGo, r.vanOut], [1380, 2500], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
           easing: Ht.in(Ht.cubic),
@@ -3250,8 +3371,8 @@ const Cc = {
     }),
   hR = ({ f: t }) => {
     const r = Zh(),
-      o = Qt(t, [r.ride0, r.hit], [-340, 760], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-      i = Qt(t, [r.hit - 50, r.hit, r.hit + 36], [2500, 1010, 700], {
+      o = Qt(t, [r.ride0, r.hit], [-340, 740], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+      i = Qt(t, [r.hit - 50, r.hit, r.hit + 36], [2500, 960, 520], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
         easing: Ht.out(Ht.quad),
@@ -3262,7 +3383,7 @@ const Cc = {
       p = o + m * 560,
       h = c - 6 - Math.sin(m * Math.PI) * 320 + (m > 0 ? 4 : 0),
       v = Math.max(0, Math.min(1, s / 30)),
-      b = o + v * 200,
+      b = o + v * 150,
       x = v * 95,
       S = t < r.hit + 34,
       C = t > r.hit - 56,
@@ -3270,7 +3391,7 @@ const Cc = {
       k = t > r.vanIn - 2 && t < r.vanOut + 2;
     return u.jsxs("g", {
       children: [
-        u.jsx(qy, { f: t, variant: "dusk", s0: 0 }),
+        u.jsx(qy, { f: t, variant: "dusk", s0: 0, noTraffic: !0 }),
         u.jsxs("g", {
           transform: `translate(${b},${c}) rotate(${x} 0 -30)`,
           children: [
@@ -3348,7 +3469,7 @@ const Cc = {
   Ae = (t, r, o = 1, i) => ({ f: t, sfx: r, vol: o, dur: i }),
   rn = -420,
   Vn = 2340,
-  Bl = 728,
+  Bl = 746,
   jc = 622,
   ro = (t, r, o = 0.85) => ({ x: t, y: r, rot: -90, scale: o }),
   wa = [],
@@ -3362,24 +3483,24 @@ ct({
   amb: "hospital",
   grade: "cold",
   cam: [
-    ee(0, 1e3, 560, 1),
-    ee(y(1, -0.5), 760, 600, 1.22),
-    ee(y(2, 0), 1150, 600, 1.25),
-    ee(y(3, 0), 960, 560, 1),
-    ee(y(4, 0), 760, 640, 1.3),
-    ee(y(6, 0), 1080, 600, 1.2),
-    ee(y(8, 0), 1150, 620, 1.45),
-    ee(y(9, 0), 1100, 600, 1.2),
+    ee(0, 920, 560, 0.96),
+    ee(y(1, -0.5), 760, 600, 1.2),
+    ee(y(2, 0), 1150, 600, 1.24),
+    ee(y(3, 0), 920, 560, 0.98),
+    ee(y(4, 0), 500, 630, 1.24),
+    ee(y(6, 0), 1040, 600, 1.2),
+    ee(y(8, 0), 1140, 620, 1.4),
+    ee(y(9, 0), 1040, 600, 1.18),
   ],
   actors: [
-    ke("jalal", [K(0, 1650, 772, { rot: -90, scale: 0.85 })], { emo: [[0, "asleep"]] }),
+    ke("jalal", [K(0, 1725, 790, { rot: -90, scale: 0.82 })], { emo: [[0, "asleep"]] }),
     ke(
       "ma",
       [
-        K(0, 420, Bl, { sit: !0, scale: 0.88 }),
-        K(y(1, -0.9), 420, Bl, { sit: !0, scale: 0.88 }),
-        K(y(1, 0.3), 860, 905, { walk: !0, scale: 0.92 }),
-        K(y(5), 860, 905, { scale: 0.92 }),
+        K(0, 760, Bl, { sit: !0, scale: 0.88 }),
+        K(y(1, -0.9), 760, Bl, { sit: !0, scale: 0.88 }),
+        K(y(1, 0.3), 795, 905, { walk: !0, scale: 0.92 }),
+        K(y(5), 795, 905, { scale: 0.92 }),
       ],
       {
         talk: "rehana",
@@ -3393,7 +3514,7 @@ ct({
         pose: [xe(y(1, 0.6), oe(1), void 0, "point")],
       },
     ),
-    ke("rehana", [K(0, 1060, 905, { scale: 0.9 })], {
+    ke("rehana", [K(0, 1065, 905, { scale: 0.9 })], {
       talk: "jalal",
       emo: [
         [0, "worried"],
@@ -3411,8 +3532,8 @@ ct({
       [
         K(0, rn, 905, { scale: 0.9 }),
         K(y(3, -0.6), rn, 905, { scale: 0.9 }),
-        K(y(3, 2.8), 700, 905, { walk: !0, scale: 0.9 }),
-        K(oe(9), 700, 905, { scale: 0.9 }),
+        K(y(3, 2.4), 255, 905, { walk: !0, scale: 0.9 }),
+        K(oe(9), 255, 905, { scale: 0.9 }),
       ],
       {
         talk: "ma",
@@ -3428,7 +3549,7 @@ ct({
         pose: [xe(y(4, 0.8), oe(5), void 0, "read")],
       },
     ),
-    ke("narrator", [K(0, 1860, 920, { scale: 0.86 })], { talk: "ma", emo: [[0, "worried"]] }),
+    ke("narrator", [K(0, 525, 915, { scale: 0.88 })], { talk: "ma", emo: [[0, "worried"]] }),
   ],
   inserts: [
     Tn(y(4, 0.2), oe(4, 0.6), "passbook", void 0, "amount"),
@@ -3445,14 +3566,14 @@ ct({
   u0: 10,
   amb: "day",
   grade: "memory",
-  cam: [ee(y(10), 960, 560, 1.05), ee(oe(10), 960, 540, 1.28)],
+  cam: [ee(y(10), 960, 560, 1.05), ee(oe(10), 960, 540, 1.26)],
   actors: [
     ke(
       "jalal",
       [
         K(y(10), rn, 900, { scale: 0.92 }),
-        K(y(10, 1.6), 860, 905, { walk: !0, scale: 0.95 }),
-        K(oe(10), 860, 905, { scale: 0.95 }),
+        K(y(10, 1.6), 815, 905, { walk: !0, scale: 0.95 }),
+        K(oe(10), 815, 905, { scale: 0.95 }),
       ],
       { talk: "rehana", emo: [[0, "happy"]], items: [] },
     ),
@@ -3460,8 +3581,8 @@ ct({
       "rehana",
       [
         K(y(10), Vn, 905, { scale: 0.9 }),
-        K(y(10, 1.6), 1090, 910, { walk: !0, scale: 0.93 }),
-        K(oe(10), 1090, 910, { scale: 0.93 }),
+        K(y(10, 1.6), 1105, 910, { walk: !0, scale: 0.93 }),
+        K(oe(10), 1105, 910, { scale: 0.93 }),
       ],
       {
         talk: "jalal",
@@ -3495,12 +3616,12 @@ ct({
       [
         K(y(11), rn, 880, { scale: 0.8 }),
         K(y(11, 3.4), 880, 880, { walk: !0, scale: 0.8 }),
-        K(y(11, 4.4), yn(0.06).x, yn(0.06).y + 10, { scale: 0.75 }),
-        K(y(11, 6.2), yn(0.3).x, yn(0.3).y, { scale: 0.6 }),
-        K(y(11, 8.6), yn(0.5).x, yn(0.5).y, { scale: 0.55 }),
+        K(y(11, 4.4), yn(0.06).x, yn(0.06).y + 10, { walk: !0, scale: 0.75 }),
+        K(y(11, 6.2), yn(0.3).x, yn(0.3).y, { climb: !0, scale: 0.6 }),
+        K(y(11, 8.6), yn(0.5).x, yn(0.5).y, { climb: !0, scale: 0.55 }),
         K(y(12, 0.6), yn(0.5).x, yn(0.5).y, { scale: 0.55 }),
-        K(y(12, 1.8), yn(0.06).x, yn(0.06).y + 10, { scale: 0.75 }),
-        K(y(12, 3), 900, 890, { walk: !1, scale: 0.85 }),
+        K(y(12, 2), yn(0.06).x, yn(0.06).y + 10, { climb: !0, scale: 0.75 }),
+        K(y(12, 2.9), 900, 890, { walk: !0, scale: 0.85 }),
         K(oe(12), 900, 890, { scale: 0.85 }),
       ],
       {
@@ -3508,13 +3629,13 @@ ct({
         emo: [
           [0, "neutral"],
           [y(12, 0.2), "tired"],
-          [y(12, 3.2), "worried"],
+          [y(12, 3), "worried"],
         ],
         items: [{ f0: y(11), f1: y(11, 4), hand: "R", item: "tools" }],
         pose: [
           xe(y(11, 4.6), y(11, 8.4), "up", "up"),
           xe(y(11, 8.6), y(12, 0.6), "reach", "reach"),
-          xe(y(12, 3), oe(12), void 0, "wipe"),
+          xe(y(12, 2.4), oe(12) + 8, void 0, "wipe"),
         ],
         gaze: [{ f0: y(11, 4.4), f1: y(12, 1.8), at: "up" }],
       },
@@ -3523,12 +3644,12 @@ ct({
   cues: [Ae(y(11, 5), "metal", 0.6), Ae(y(11, 7.5), "metal", 0.5), Ae(y(11, 9.5), "zap", 0.5)],
 });
 const pR = [
-  ["ma", 330, 0.92],
-  ["jalal", 700, 0.92],
-  ["rehana", 970, 0.92],
-  ["narrator", 1230, 0.92],
-  ["woman1", 1470, 0.92],
-  ["girl", 1700, 1],
+  ["ma", 300, 0.92],
+  ["jalal", 565, 0.92],
+  ["rehana", 835, 0.92],
+  ["narrator", 1105, 0.92],
+  ["woman1", 1375, 0.92],
+  ["girl", 1630, 0.98],
 ];
 ct({
   id: "family",
@@ -3539,20 +3660,20 @@ ct({
   amb: "day",
   grade: "warm",
   cam: [
-    ee(y(13), 960, 560, 1),
-    ee(y(13, 5.6), 520, 560, 1.28),
-    ee(y(13, 6.8), 700, 560, 1.28),
-    ee(y(13, 7.7), 960, 560, 1.28),
-    ee(y(13, 8.6), 1230, 560, 1.28),
-    ee(y(13, 9.4), 1470, 560, 1.28),
-    ee(y(13, 10.2), 1560, 600, 1.3),
+    ee(y(13), 960, 560, 0.98),
+    ee(y(13, 5.6), 460, 560, 1.24),
+    ee(y(13, 6.8), 680, 560, 1.24),
+    ee(y(13, 7.7), 900, 560, 1.24),
+    ee(y(13, 8.6), 1150, 560, 1.24),
+    ee(y(13, 9.4), 1375, 560, 1.24),
+    ee(y(13, 10.2), 1460, 600, 1.22),
   ],
   actors: pR.map(([t, r, o], i) =>
     ke(
       t,
       [
-        K(y(13), t === "girl" ? Vn : r + (i % 2 ? 60 : -60), 900 + (i % 3) * 20, { scale: o }),
-        K(y(13, 1.2 + i * 0.3), r, 900 + (i % 3) * 20, { walk: t !== "ma", scale: o }),
+        K(y(13), t === "girl" ? 1960 : r + (i % 2 ? 40 : -40), 900 + (i % 3) * 16, { scale: o }),
+        K(y(13, 1.2 + i * 0.28), r, 900 + (i % 3) * 16, { walk: !0, scale: o }),
       ],
       {
         talk: i % 2 ? "ma" : "rehana",
@@ -3601,11 +3722,11 @@ ct({
   grade: "warm",
   cam: [
     ee(y(15), 960, 560, 1),
-    ee(y(15, 3), 900, 580, 1.3),
-    ee(y(16), 1e3, 580, 1.3),
-    ee(y(17), 1300, 580, 1.15),
-    ee(y(18), 1350, 560, 1.3),
-    ee(y(19), 1330, 520, 1.45),
+    ee(y(15, 3), 900, 580, 1.28),
+    ee(y(16), 1e3, 580, 1.28),
+    ee(y(17), 1200, 580, 1.12),
+    ee(y(18), 1220, 560, 1.22),
+    ee(y(19), 1240, 530, 1.32),
   ],
   actors: [
     ke(
@@ -3799,7 +3920,7 @@ ct({
   grade: "memory",
   cam: [ee(y(39), 760, 640, 1.1), ee(y(40), 640, 640, 1.4), ee(oe(40), 700, 640, 1.5)],
   actors: [
-    ke("nani", [K(y(39), 520, 755, { sit: !0, scale: 0.95 })], {
+    ke("nani", [K(y(39), 520, 742, { sit: !0, scale: 0.94 })], {
       talk: "rehana",
       emo: [
         [0, "tired"],
@@ -3895,7 +4016,7 @@ ct({
   actors: [
     ke(
       "jalal",
-      [K(y(55), Vn, 700, { sit: !0, scale: 0.86 }), K(y(55, 1), 1480, jc, { sit: !0, scale: 0.86 })],
+      [K(y(55), 1480, jc, { sit: !0, scale: 0.88 }), K(oe(68), 1480, jc, { sit: !0, scale: 0.88 })],
       {
         talk: "rehana",
         emo: [
@@ -3938,25 +4059,25 @@ ct({
   amb: "day",
   grade: "warm",
   cam: [
-    ee(y(69), 960, 560, 1),
-    ee(y(70), 1200, 580, 1.2),
-    ee(y(70, 5), 1e3, 600, 1.15),
-    ee(y(71), 1e3, 700, 1.45),
-    ee(y(72), 1100, 600, 1.2),
-    ee(y(73), 1200, 580, 1.4),
-    ee(y(74), 1e3, 600, 1.4),
-    ee(y(76), 1250, 640, 1.35),
-    ee(oe(76), 1250, 640, 1.2),
+    ee(y(69), 980, 560, 0.98),
+    ee(y(70), 1080, 580, 1.18),
+    ee(y(70, 5), 1040, 600, 1.15),
+    ee(y(71), 1110, 700, 1.4),
+    ee(y(72), 980, 600, 1.2),
+    ee(y(73), 980, 580, 1.32),
+    ee(y(74), 1080, 600, 1.32),
+    ee(y(76), 1280, 630, 1.3),
+    ee(oe(76), 1240, 620, 1.18),
   ],
   actors: [
-    ke("ma", [K(y(69), 360, 900, { scale: 0.92 })], {
+    ke("ma", [K(y(69), 270, 900, { scale: 0.92 })], {
       talk: "narrator",
       emo: [
         [0, "neutral"],
         [y(70), "happy"],
       ],
     }),
-    ke("jalal", [K(y(69), 640, 905, { scale: 0.92 })], {
+    ke("jalal", [K(y(69), 535, 905, { scale: 0.92 })], {
       talk: "rehana",
       emo: [
         [0, "neutral"],
@@ -3964,11 +4085,28 @@ ct({
       ],
     }),
     ke(
+      "narrator",
+      [
+        K(y(69), 805, 905, { scale: 0.92 }),
+        K(y(72), 805, 905, { scale: 0.92 }),
+        K(y(72, 0.8), 845, 905, { walk: !0, scale: 0.92 }),
+      ],
+      {
+        talk: "rehana",
+        emo: [
+          [0, "happy"],
+          [y(71), "worried"],
+          [y(72), "worried"],
+        ],
+        pose: [xe(y(73, 0.3), oe(73), void 0, "point")],
+      },
+    ),
+    ke(
       "rehana",
       [
-        K(y(69), 960, 910, { scale: 0.93 }),
-        K(y(75, 2), 960, 910, { scale: 0.93 }),
-        K(y(76, 0.4), 1200, 930, { walk: !0, scale: 0.95 }),
+        K(y(69), 1110, 910, { scale: 0.93 }),
+        K(y(75, 2), 1110, 910, { scale: 0.93 }),
+        K(y(76, 0.5), 1160, 920, { walk: !0, scale: 0.94 }),
       ],
       {
         talk: "narrator",
@@ -3988,42 +4126,23 @@ ct({
       },
     ),
     ke(
-      "narrator",
-      [
-        K(y(69), Vn, 900, { scale: 0.92 }),
-        K(y(70, 1), 1350, 905, { walk: !0, scale: 0.92 }),
-        K(y(72), 1350, 905, { scale: 0.92 }),
-        K(y(72, 0.8), 1130, 900, { walk: !0, scale: 0.92 }),
-      ],
-      {
-        talk: "rehana",
-        emo: [
-          [0, "happy"],
-          [y(71), "worried"],
-          [y(72), "worried"],
-        ],
-        pose: [xe(y(73, 0.3), oe(73), void 0, "point")],
-      },
-    ),
-    ke("woman1", [K(y(69), 1560, 910, { scale: 0.92 })], {
-      talk: "narrator",
-      emo: [[0, "happy"]],
-      pose: [xe(y(70, 2), y(70, 5), "chest", void 0)],
-    }),
-    ke(
       "girl",
       [
-        K(y(69), Vn, 960, { scale: 1 }),
-        K(y(70, 0.5), 1720, 970, { walk: !0, scale: 1 }),
-        K(y(76, 0.2), 1720, 970, { scale: 1 }),
-        K(y(76, 1.4), 1330, 965, { walk: !0, scale: 1 }),
+        K(y(69), 1460, 935, { scale: 0.98 }),
+        K(y(76, 0.2), 1460, 935, { scale: 0.98 }),
+        K(y(76, 1.2), 1405, 935, { walk: !0, scale: 0.98 }),
       ],
       {
         talk: "rehana",
         emo: [[0, "happy"]],
-        pose: [xe(y(70, 3), y(70, 6), "wave", "wave"), xe(y(76, 2), oe(76), "reach", void 0)],
+        pose: [xe(y(70, 3), y(70, 6), "wave", "wave"), xe(y(76, 1.6), oe(76), "reach", void 0)],
       },
     ),
+    ke("woman1", [K(y(69), 1715, 910, { scale: 0.92 })], {
+      talk: "narrator",
+      emo: [[0, "happy"]],
+      pose: [xe(y(70, 2), y(70, 5), "chest", void 0)],
+    }),
   ],
   inserts: [Tn(y(71, 0.4), oe(71, 1), "sandal")],
   cues: [Ae(y(69, 0), "hen", 0.4), Ae(y(76, 1.2), "notes", 0.6)],
@@ -4049,17 +4168,17 @@ ct({
   id: "vigil",
   name: "মায়ের অসুখে রাত জাগা",
   bg: "room",
-  variant: "net",
+  variant: "sick",
   u0: 78,
   amb: "night",
   grade: "night",
-  cam: [ee(y(78), 1200, 580, 1.15), ee(oe(78), 1350, 560, 1.35)],
+  cam: [ee(y(78), 1240, 560, 1.15), ee(oe(78), 1340, 540, 1.34)],
   actors: [
-    ke("ma", [K(y(78), 1745, 478, { ...ro(1745, 478, 0.76) })], {
+    ke("ma", [K(y(78), 1765, 504, { ...ro(1765, 504, 0.74) })], {
       emo: [[0, "tired"]],
       pose: [xe(y(78), oe(78), "rest", "chest")],
     }),
-    ke("rehana", [K(y(78), 1270, 860, { sit: !0, scale: 0.9 })], {
+    ke("rehana", [K(y(78), 1190, 868, { sit: !0, scale: 0.9 })], {
       talk: "ma",
       emo: [
         [0, "tired"],
@@ -4082,10 +4201,10 @@ ct({
   grade: "warm",
   cam: [
     ee(y(79), 1050, 580, 1.05),
-    ee(y(80), 500, 600, 1.2),
-    ee(y(81), 400, 580, 1.4),
-    ee(y(83), 380, 540, 1.6),
-    ee(oe(84), 400, 560, 1.7),
+    ee(y(80), 640, 590, 1.16),
+    ee(y(81), 640, 580, 1.24),
+    ee(y(83), 640, 570, 1.28),
+    ee(oe(84), 340, 560, 1.55),
   ],
   actors: [
     ke("ma", [K(y(79), 1380, 905, { scale: 0.92 })], {
@@ -4191,18 +4310,18 @@ ct({
   amb: "room",
   grade: "warm",
   cam: [
-    ee(y(94), 1e3, 580, 1.1),
-    ee(y(96), 950, 580, 1.3),
-    ee(y(98), 1250, 580, 1.3),
-    ee(y(99), 950, 580, 1.2),
-    ee(y(101), 1200, 580, 1.1),
+    ee(y(94), 960, 580, 1.1),
+    ee(y(96), 1080, 580, 1.28),
+    ee(y(98), 820, 580, 1.28),
+    ee(y(99), 980, 580, 1.2),
+    ee(y(101), 900, 580, 1.1),
   ],
   actors: [
     ke(
       "jalal",
       [
-        K(y(94), 1250, 900, { scale: 0.95 }),
-        K(y(101, 0.2), 1250, 900, { scale: 0.95 }),
+        K(y(94), 780, 900, { scale: 0.95 }),
+        K(y(100, 1.8), 780, 900, { scale: 0.95 }),
         K(oe(101), rn, 900, { walk: !0, scale: 0.95 }),
       ],
       {
@@ -4214,12 +4333,12 @@ ct({
         ],
         items: [
           { f0: y(94), f1: y(94, 1.9), hand: "R", item: "passbook" },
-          { f0: y(101), f1: oe(101) + 60, hand: "L", item: "tools" },
+          { f0: y(100, 1.8), f1: oe(101) + 60, hand: "L", item: "tools" },
         ],
         pose: [xe(y(94, 2), y(94, 2.7), void 0, "chest")],
       },
     ),
-    ke("rehana", [K(y(94), 800, 910, { scale: 0.95 })], {
+    ke("rehana", [K(y(94), 1140, 910, { scale: 0.95 })], {
       talk: "jalal",
       emo: [
         [0, "neutral"],
@@ -4245,7 +4364,7 @@ ct({
     ee(y(102, 5), 1070, 500, 1.35),
     ee(y(103), 960, 620, 1.2),
     ee(y(104), 1100, 640, 1.1),
-    ee(oe(104), 1500, 640, 1.1),
+    ee(oe(104), 1300, 640, 1.1),
   ],
   actors: [
     ke(
@@ -4253,12 +4372,12 @@ ct({
       [
         K(y(102), rn, 880, { scale: 0.8 }),
         K(y(102, 2.4), 920, 885, { walk: !0, scale: 0.85 }),
-        K(y(102, 3.6), yn(0.06).x, yn(0.06).y + 10, { scale: 0.75 }),
-        K(y(102, 6.4), yn(0.42).x, yn(0.42).y, { scale: 0.56 }),
+        K(y(102, 3.6), yn(0.06).x, yn(0.06).y + 10, { walk: !0, scale: 0.75 }),
+        K(y(102, 6.4), yn(0.42).x, yn(0.42).y, { climb: !0, scale: 0.56 }),
         K(y(102, 9.8), yn(0.42).x, yn(0.42).y, { scale: 0.56 }),
-        K(y(102, 11.4), 920, 890, { scale: 0.85 }),
-        K(oe(104), 920, 890, { scale: 0.85 }),
-        K(oe(104, 1.2), Vn, 890, { walk: !0, scale: 0.85 }),
+        K(y(102, 11.4), 920, 890, { climb: !0, scale: 0.85 }),
+        K(y(104, 0.4), 920, 890, { scale: 0.85 }),
+        K(oe(104), 1520, 890, { walk: !0, scale: 0.85 }),
       ],
       {
         talk: "rehana",
@@ -4268,7 +4387,7 @@ ct({
         ],
         items: [
           { f0: y(102), f1: y(102, 3.4), hand: "R", item: "tools" },
-          { f0: y(103, 0.2), f1: oe(104), hand: "R", item: "notes" },
+          { f0: y(103, 0.2), f1: y(104, 0.4), hand: "R", item: "notes" },
         ],
         pose: [xe(y(102, 3.8), y(102, 9.8), "up", "up")],
         gaze: [
@@ -4294,18 +4413,18 @@ ct({
   id: "plan",
   name: "ভাইয়ের অব্যক্ত ইচ্ছা",
   bg: "room",
-  variant: "night",
+  variant: "sick",
   u0: 105,
   amb: "night",
   grade: "night",
   cam: [
-    ee(y(105), 1050, 580, 1),
-    ee(y(106), 1200, 580, 1.3),
-    ee(y(107), 1250, 600, 1.5),
-    ee(oe(108), 1480, 620, 1.55),
+    ee(y(105), 1150, 560, 1.05),
+    ee(y(106), 1240, 560, 1.28),
+    ee(y(107), 1300, 560, 1.42),
+    ee(oe(108), 1440, 520, 1.48),
   ],
   actors: [
-    ke("jalal", [K(y(105), 1180, 880, { sit: !0, scale: 0.9 })], {
+    ke("jalal", [K(y(105), 1190, 868, { sit: !0, scale: 0.9 })], {
       talk: "rehana",
       emo: [
         [0, "happy"],
@@ -4319,14 +4438,14 @@ ct({
       ],
       pose: [xe(y(106, 0.5), y(106, 3), void 0, "give")],
     }),
-    ke("rehana", [K(y(105), 1745, 478, { ...ro(1745, 478, 0.8) })], { emo: [[0, "asleep"]] }),
+    ke("rehana", [K(y(105), 1775, 504, { ...ro(1775, 504, 0.74) })], { emo: [[0, "asleep"]] }),
   ],
   cues: [Ae(y(105), "cloth", 0.3)],
 });
 const Je = Zh(),
   Uy = [];
 for (let t = Je.vanGo; t <= Je.vanOut; t += 4)
-  Uy.push(K(t, Ul(t) + 120, 816, { ...ro(Ul(t) + 120, 816, 0.7) }));
+  Uy.push(K(t, Ul(t) + 95, 792, { ...ro(Ul(t) + 95, 792, 0.6), visible: !0 }));
 ct({
   id: "accident",
   name: "দুর্ঘটনা",
@@ -4338,21 +4457,21 @@ ct({
     ee(y(109), 800, 650, 1),
     ee(Je.ride0 + 40, 700, 650, 1),
     ee(Je.hit - 30, 950, 650, 1.12),
-    ee(Je.hit + 10, 1050, 660, 1.35),
-    ee(y(112), 1350, 700, 1.5),
-    ee(Je.vanStop, 1250, 700, 1.25),
-    ee(Je.vanGo, 1250, 700, 1.15),
-    ee(Je.vanOut, 1400, 700, 1.1),
+    ee(Je.hit + 10, 1080, 660, 1.32),
+    ee(y(112), 1380, 700, 1.38),
+    ee(Je.vanStop, 1360, 700, 1.22),
+    ee(Je.vanGo, 1360, 700, 1.15),
+    ee(Je.vanOut, 1480, 700, 1.1),
   ],
   actors: [
     ke(
       "jalal",
       [
-        K(y(109), -2e3, 940, { ...ro(-2e3, 940, 0.8) }),
-        K(Je.hit + 33, -2e3, 940, { ...ro(-2e3, 940, 0.8) }),
-        K(Je.hit + 34, 1500, 936, { ...ro(1500, 936, 0.8) }),
-        K(Je.vanStop, 1500, 936, { ...ro(1500, 936, 0.8) }),
-        K(Je.load, Ul(Je.vanStop) + 120, 816, { ...ro(Ul(Je.vanStop) + 120, 816, 0.7) }),
+        K(y(109), 1560, 948, { ...ro(1560, 948, 0.68), visible: !1 }),
+        K(Je.hit + 33, 1560, 948, { ...ro(1560, 948, 0.68), visible: !1 }),
+        K(Je.hit + 34, 1560, 948, { ...ro(1560, 948, 0.68), visible: !0 }),
+        K(Je.vanStop, 1560, 948, { ...ro(1560, 948, 0.68), visible: !0 }),
+        K(Je.load, Ul(Je.vanStop) + 95, 792, { ...ro(Ul(Je.vanStop) + 95, 792, 0.6), visible: !0 }),
         ...Uy,
       ],
       { emo: [[0, "asleep"]] },
@@ -4360,9 +4479,9 @@ ct({
     ke(
       "man1",
       [
-        K(Je.hit + 28, rn, 950, { scale: 0.88 }),
-        K(Je.hit + 84, 1250, 975, { walk: !0, scale: 0.9 }),
-        K(oe(114), 1250, 975, { scale: 0.9 }),
+        K(Je.hit + 28, rn, 1015, { scale: 0.84 }),
+        K(Je.hit + 84, 1050, 1025, { walk: !0, scale: 0.86 }),
+        K(oe(114), 1050, 1025, { scale: 0.86 }),
       ],
       {
         talk: "man2",
@@ -4379,9 +4498,9 @@ ct({
     ke(
       "man2",
       [
-        K(Je.hit + 28, Vn, 960, { scale: 0.88 }),
-        K(Je.hit + 90, 1650, 975, { walk: !0, scale: 0.9 }),
-        K(oe(114), 1650, 975, { scale: 0.9 }),
+        K(Je.hit + 28, Vn, 1015, { scale: 0.84 }),
+        K(Je.hit + 90, 1760, 1025, { walk: !0, scale: 0.86 }),
+        K(oe(114), 1760, 1025, { scale: 0.86 }),
       ],
       {
         talk: "man1",
@@ -4407,25 +4526,16 @@ ct({
   ],
 });
 const gR = () => [
-  ke("jalal", [K(y(114), 1650, 772, { rot: -90, scale: 0.85 })], { emo: [[0, "asleep"]] }),
-  ke(
-    "doctor",
-    [
-      K(y(114), rn, 905, { scale: 0.9 }),
-      K(y(114, 1.4), 760, 905, { walk: !0, scale: 0.92 }),
-      K(y(120), 760, 905, { scale: 0.92 }),
-      K(y(132), 760, 905, { scale: 0.92 }),
+  ke("jalal", [K(y(114), 1725, 790, { rot: -90, scale: 0.82 })], { emo: [[0, "asleep"]] }),
+  ke("doctor", [K(y(114), 780, 905, { scale: 0.92 }), K(oe(132), 780, 905, { scale: 0.92 })], {
+    talk: "rehana",
+    emo: [
+      [0, "worried"],
+      [y(119), "worried"],
     ],
-    {
-      talk: "rehana",
-      emo: [
-        [0, "worried"],
-        [y(119), "worried"],
-      ],
-      items: [{ f0: y(114, 2), f1: oe(119), hand: "L", item: "paper" }],
-      pose: [xe(y(115, 1), y(115, 5), void 0, "point"), xe(y(119, 0.2), oe(119), void 0, "up")],
-    },
-  ),
+    items: [{ f0: y(114, 0.4), f1: oe(119), hand: "L", item: "paper" }],
+    pose: [xe(y(115, 1), y(115, 5), void 0, "point"), xe(y(119, 0.2), oe(119), void 0, "up")],
+  }),
   ke("rehana", [K(y(114), 1060, 905, { scale: 0.9 })], {
     talk: "jalal",
     emo: [
@@ -4437,7 +4547,7 @@ const gR = () => [
     gaze: [{ f0: y(114), f1: y(121), at: "jalal" }],
     pose: [xe(y(123, 0.3), oe(123), void 0, "chest"), xe(y(126, 0.2), oe(127), void 0, "wipe")],
   }),
-  ke("narrator", [K(y(114), 620, 925, { scale: 0.88 })], {
+  ke("narrator", [K(y(114), 235, 915, { scale: 0.88 })], {
     talk: "ma",
     emo: [
       [0, "worried"],
@@ -4455,28 +4565,28 @@ ct({
   amb: "hospital",
   grade: "cold",
   cam: [
-    ee(y(114), 1e3, 580, 1),
-    ee(y(115), 900, 600, 1.25),
-    ee(y(117), 450, 620, 1.35),
-    ee(y(118), 1150, 600, 1.35),
-    ee(y(119), 800, 600, 1.2),
-    ee(y(120), 1e3, 560, 1.4),
-    ee(y(123), 1170, 580, 1.5),
-    ee(y(124), 900, 560, 1.45),
-    ee(y(126), 1150, 600, 1.5),
-    ee(y(128), 760, 600, 1.35),
-    ee(y(131), 960, 560, 1.4),
-    ee(oe(132), 1e3, 580, 1.1),
+    ee(y(114), 920, 580, 0.98),
+    ee(y(115), 900, 600, 1.24),
+    ee(y(117), 520, 610, 1.3),
+    ee(y(118), 1120, 600, 1.3),
+    ee(y(119), 860, 600, 1.2),
+    ee(y(120), 680, 580, 1.32),
+    ee(y(123), 1060, 580, 1.42),
+    ee(y(124), 660, 580, 1.35),
+    ee(y(126), 1060, 600, 1.42),
+    ee(y(128), 420, 600, 1.32),
+    ee(y(131), 660, 580, 1.34),
+    ee(oe(132), 880, 580, 1.08),
   ],
   actors: [
     ...gR(),
     ke(
       "ma",
       [
-        K(y(114), 420, Bl, { sit: !0, scale: 0.88 }),
-        K(y(120, -0.8), 420, Bl, { sit: !0, scale: 0.88 }),
-        K(y(120, 0.8), 860, 905, { walk: !0, scale: 0.92 }),
-        K(oe(132), 860, 905, { scale: 0.92 }),
+        K(y(114), 500, Bl, { sit: !0, scale: 0.88 }),
+        K(y(120, -0.8), 500, Bl, { sit: !0, scale: 0.88 }),
+        K(y(120, 0.6), 510, 905, { walk: !0, scale: 0.92 }),
+        K(oe(132), 510, 905, { scale: 0.92 }),
       ],
       {
         talk: "rehana",
@@ -4508,33 +4618,32 @@ ct({
   amb: "hospital",
   grade: "cold",
   cam: [
-    ee(y(133), 900, 600, 1),
-    ee(y(134, 3), 700, 620, 1.3),
-    ee(y(136), 740, 600, 1.45),
-    ee(y(138), 760, 600, 1.4),
-    ee(y(139), 800, 600, 1.3),
+    ee(y(133), 860, 600, 0.98),
+    ee(y(134, 3), 460, 620, 1.28),
+    ee(y(136), 480, 600, 1.38),
+    ee(y(138), 640, 600, 1.32),
+    ee(y(139), 780, 600, 1.28),
     ee(y(140), 800, 600, 1.15),
-    ee(y(142), 960, 600, 1.3),
-    ee(y(144), 1e3, 600, 1.35),
-    ee(y(147), 700, 610, 1.3),
-    ee(y(150), 900, 600, 1.25),
-    ee(y(158), 560, 620, 1.35),
-    ee(y(161), 1050, 600, 1.4),
-    ee(y(164), 1150, 640, 1.4),
-    ee(oe(164), 1230, 700, 1.5),
+    ee(y(142), 920, 600, 1.28),
+    ee(y(144), 1020, 600, 1.34),
+    ee(y(147), 460, 610, 1.28),
+    ee(y(150), 620, 600, 1.25),
+    ee(y(158), 760, 600, 1.32),
+    ee(y(161), 1040, 600, 1.36),
+    ee(y(164), 1140, 630, 1.38),
+    ee(oe(164), 1180, 660, 1.44),
   ],
   actors: [
-    ke("jalal", [K(y(133), 1650, 772, { rot: -90, scale: 0.85 })], { emo: [[0, "asleep"]] }),
-    ke("doctor", [K(y(133), 930, 905, { scale: 0.92 })], { talk: "ma", emo: [[0, "neutral"]] }),
+    ke("jalal", [K(y(133), 1725, 790, { rot: -90, scale: 0.82 })], { emo: [[0, "asleep"]] }),
     ke(
       "ma",
       [
         K(y(133), 800, 905, { scale: 0.92 }),
         K(y(138, 2.4), 800, 905, { scale: 0.92 }),
-        K(y(139, 0.4), 740, 905, { walk: !0, scale: 0.92 }),
-        K(y(144), 740, 905, { scale: 0.92 }),
-        K(y(158), 740, 905, { scale: 0.92 }),
-        K(oe(164), 520, 905, { walk: !0, scale: 0.92 }),
+        K(y(139, 0.4), 780, 905, { walk: !0, scale: 0.92 }),
+        K(y(158), 780, 905, { scale: 0.92 }),
+        K(y(159, 0.4), 760, Bl, { walk: !0, sit: !0, scale: 0.88 }),
+        K(oe(164), 760, Bl, { sit: !0, scale: 0.88 }),
       ],
       {
         talk: "sohel",
@@ -4553,12 +4662,11 @@ ct({
     ke(
       "rehana",
       [
-        K(y(133), 1060, 905, { scale: 0.9 }),
-        K(y(144, 0.4), 1060, 905, { scale: 0.9 }),
-        K(y(144, 1.6), 880, 905, { walk: !0, scale: 0.92 }),
-        K(y(161), 880, 905, { scale: 0.92 }),
-        K(y(164, 0.2), 880, 905, { scale: 0.92 }),
-        K(y(164, 2), 1100, 880, { walk: !0, scale: 0.9, sit: !0 }),
+        K(y(133), 1065, 905, { scale: 0.9 }),
+        K(y(144, 0.4), 1065, 905, { scale: 0.9 }),
+        K(y(144, 1.4), 1045, 905, { walk: !0, scale: 0.92 }),
+        K(y(164, 0.2), 1045, 905, { scale: 0.92 }),
+        K(y(164, 1.8), 1090, 900, { walk: !0, scale: 0.92 }),
       ],
       {
         talk: "ma",
@@ -4588,8 +4696,8 @@ ct({
       "sohel",
       [
         K(y(133), rn, 905, { scale: 0.9 }),
-        K(y(133, 1.4), 640, 905, { walk: !0, scale: 0.92 }),
-        K(y(147, 2), 640, 905, { scale: 0.92 }),
+        K(y(133, 1.4), 260, 905, { walk: !0, scale: 0.92 }),
+        K(oe(164), 260, 905, { scale: 0.92 }),
       ],
       {
         talk: "ma",
@@ -4615,9 +4723,9 @@ ct({
     ke(
       "narrator",
       [
-        K(y(133), 1880, 925, { scale: 0.88 }),
-        K(y(148), 1880, 925, { scale: 0.88 }),
-        K(y(149, 0.5), 830, 925, { walk: !0, scale: 0.88 }),
+        K(y(133), 530, 915, { scale: 0.88 }),
+        K(y(148), 530, 915, { scale: 0.88 }),
+        K(y(149, 0.5), 510, 915, { walk: !0, scale: 0.88 }),
       ],
       {
         talk: "sohel",
@@ -4652,20 +4760,20 @@ ct({
   amb: "hospital",
   grade: "cold",
   cam: [
-    ee(y(165), 1150, 640, 1.2),
-    ee(y(166), 1300, 700, 1.5),
-    ee(y(168), 1350, 650, 1.55),
-    ee(y(170), 1200, 650, 1.55),
-    ee(y(172), 1350, 650, 1.55),
-    ee(y(175), 1230, 640, 1.65),
-    ee(y(177), 1230, 640, 1.65),
-    ee(y(179), 1400, 700, 1.65),
-    ee(y(182), 1380, 680, 1.6),
-    ee(y(183), 1220, 660, 1.6),
-    ee(y(186), 1080, 600, 1.3),
+    ee(y(165), 1040, 640, 1.08),
+    ee(y(166), 1240, 680, 1.42),
+    ee(y(168), 1260, 650, 1.48),
+    ee(y(170), 1160, 650, 1.48),
+    ee(y(172), 1260, 650, 1.48),
+    ee(y(175), 1180, 640, 1.52),
+    ee(y(177), 1180, 640, 1.52),
+    ee(y(179), 1280, 680, 1.52),
+    ee(y(182), 1260, 670, 1.5),
+    ee(y(183), 1180, 650, 1.5),
+    ee(y(186), 1020, 600, 1.24),
   ],
   actors: [
-    ke("jalal", [K(y(165), 1650, 772, { rot: -90, scale: 0.85 })], {
+    ke("jalal", [K(y(165), 1725, 790, { rot: -90, scale: 0.82 })], {
       emo: [
         [0, "asleep"],
         [y(165, 1.8), "tired"],
@@ -4677,7 +4785,7 @@ ct({
       pose: [xe(y(166, 0.4), oe(182), void 0, "reach")],
       gaze: [{ f0: y(165, 1.8), f1: oe(186), at: "rehana" }],
     }),
-    ke("rehana", [K(y(165), 1100, 880, { sit: !0, scale: 0.9 })], {
+    ke("rehana", [K(y(165), 1075, 886, { sit: !0, scale: 0.9 })], {
       talk: "jalal",
       emo: [
         [0, "sad"],
@@ -4695,7 +4803,7 @@ ct({
       ],
       gaze: [{ f0: y(165), f1: oe(186), at: "jalal" }],
     }),
-    ke("ma", [K(y(165), 560, 905, { scale: 0.92 })], {
+    ke("ma", [K(y(165), 275, 905, { scale: 0.92 })], {
       talk: "jalal",
       emo: [
         [0, "sad"],
@@ -4703,14 +4811,14 @@ ct({
       ],
       pose: [xe(y(165, 1.6), y(166), void 0, "wipe")],
     }),
-    ke("sohel", [K(y(165), 780, 910, { scale: 0.9 })], {
+    ke("sohel", [K(y(165), 540, 910, { scale: 0.9 })], {
       talk: "jalal",
       emo: [
         [0, "worried"],
         [y(168), "happy"],
       ],
     }),
-    ke("narrator", [K(y(165), 960, 925, { scale: 0.88 })], {
+    ke("narrator", [K(y(165), 805, 915, { scale: 0.88 })], {
       talk: "jalal",
       emo: [
         [0, "worried"],
@@ -4762,21 +4870,21 @@ ct({
   u0: 188,
   amb: "hospital",
   grade: "cold",
-  cam: [ee(y(188), 1200, 650, 1.1), ee(oe(188), 1300, 680, 1.4)],
+  cam: [ee(y(188), 1120, 640, 1.08), ee(oe(188), 1200, 660, 1.32)],
   actors: [
-    ke("jalal", [K(y(188), 1650, 772, { rot: -90, scale: 0.85 })], { emo: [[0, "asleep"]] }),
-    ke("doctor", [K(y(188), 980, 905, { scale: 0.95 })], {
+    ke("jalal", [K(y(188), 1725, 790, { rot: -90, scale: 0.82 })], { emo: [[0, "asleep"]] }),
+    ke("doctor", [K(y(188), 1075, 905, { scale: 0.94 })], {
       talk: "jalal",
       emo: [[0, "neutral"]],
       pose: [xe(y(188, 0.5), oe(188), void 0, "reach")],
     }),
-    ke("rehana", [K(y(188), 1100, 880, { sit: !0, scale: 0.9 })], {
+    ke("rehana", [K(y(188), 790, 905, { scale: 0.9 })], {
       talk: "jalal",
       emo: [
         [0, "worried"],
         [y(188, 1.5), "tired"],
       ],
-      pose: [xe(y(188), oe(188), void 0, "reach")],
+      pose: [xe(y(188), oe(188), void 0, "chest")],
     }),
   ],
   cues: [Ae(y(188), "monitor", 0.4)],
@@ -4790,14 +4898,14 @@ ct({
   amb: "hospital",
   grade: "cold",
   cam: [
-    ee(y(189), 700, 640, 1.1),
-    ee(y(190), 520, 680, 1.5),
-    ee(y(191), 700, 650, 1.3),
-    ee(y(192), 520, 680, 1.65),
-    ee(oe(192), 520, 690, 1.7),
+    ee(y(189), 720, 640, 1.08),
+    ee(y(190), 500, 660, 1.44),
+    ee(y(191), 660, 640, 1.24),
+    ee(y(192), 500, 670, 1.55),
+    ee(oe(192), 500, 680, 1.6),
   ],
   actors: [
-    ke("ma", [K(y(189), 420, Bl, { sit: !0, scale: 0.88 })], {
+    ke("ma", [K(y(189), 460, Bl, { sit: !0, scale: 0.88 })], {
       talk: "rehana",
       emo: [
         [0, "sad"],
@@ -4813,10 +4921,10 @@ ct({
     ke(
       "rehana",
       [
-        K(y(189), 1250, 905, { scale: 0.92 }),
-        K(y(191), 1250, 905, { scale: 0.92 }),
-        K(y(191, 1.6), 900, 905, { walk: !0, scale: 0.92 }),
-        K(oe(192), 900, 905, { scale: 0.92 }),
+        K(y(189), 1580, 905, { scale: 0.92 }),
+        K(y(191, -0.2), 1320, 905, { walk: !0, scale: 0.92 }),
+        K(y(191, 1.6), 820, 905, { walk: !0, scale: 0.92 }),
+        K(oe(192), 820, 905, { scale: 0.92 }),
       ],
       {
         talk: "ma",
@@ -4842,25 +4950,26 @@ ct({
   amb: "day",
   grade: "warm",
   cam: [
-    ee(y(193), 900, 580, 1),
-    ee(y(194), 1e3, 580, 1.2),
-    ee(y(195), 1150, 560, 1.35),
-    ee(y(196), 1050, 540, 1.45),
-    ee(y(199), 700, 600, 1.4),
-    ee(y(200), 900, 600, 1.3),
-    ee(y(201), 800, 560, 1.5),
-    ee(y(203), 1e3, 560, 1.5),
-    ee(y(204), 950, 580, 1.4),
-    ee(oe(205), 960, 580, 1.2),
+    ee(y(193), 940, 580, 0.96),
+    ee(y(194), 940, 580, 1.15),
+    ee(y(195), 960, 560, 1.3),
+    ee(y(196), 960, 550, 1.36),
+    ee(y(199), 640, 600, 1.34),
+    ee(y(200), 740, 590, 1.28),
+    ee(y(201), 700, 560, 1.38),
+    ee(y(203), 760, 560, 1.4),
+    ee(y(204), 740, 580, 1.34),
+    ee(oe(205), 880, 580, 1.16),
   ],
   actors: [
     ke(
       "jalal",
       [
-        K(y(193), rn, 905, { scale: 0.95 }),
-        K(y(193, 2.4), 880, 905, { walk: !0, scale: 0.96 }),
-        K(y(194, 2.2), 880, 905, { scale: 0.96 }),
-        K(y(194, 3), 1010, 905, { walk: !0, scale: 0.96 }),
+        K(y(193), 840, 905, { scale: 0.95 }),
+        K(y(193, 2.2), 1120, 905, { walk: !0, scale: 0.95 }),
+        K(y(194, 2.2), 1120, 905, { scale: 0.95 }),
+        K(y(194, 3), 1095, 905, { walk: !0, scale: 0.95 }),
+        K(oe(205), 1095, 905, { scale: 0.95 }),
       ],
       {
         talk: "ma",
@@ -4881,10 +4990,9 @@ ct({
     ke(
       "rehana",
       [
-        K(y(193), rn, 910, { scale: 0.93 }),
-        K(y(193, 3), 1250, 910, { walk: !0, scale: 0.93 }),
-        K(y(194, 3), 1250, 910, { scale: 0.93 }),
-        K(y(194, 3.8), 1160, 910, { walk: !0, scale: 0.93 }),
+        K(y(193), 550, 910, { scale: 0.93 }),
+        K(y(193, 2.2), 825, 910, { walk: !0, scale: 0.93 }),
+        K(oe(205), 825, 910, { scale: 0.93 }),
       ],
       {
         talk: "jalal",
@@ -4896,7 +5004,7 @@ ct({
           [y(205), "sad"],
         ],
         pose: [
-          xe(y(194, 4), oe(195), "reach", void 0),
+          xe(y(194, 4), oe(195), void 0, "reach"),
           xe(y(203, 0.5), oe(203), void 0, "chest"),
           xe(y(205, 0.4), oe(205), "reach", void 0),
         ],
@@ -4905,12 +5013,13 @@ ct({
     ke(
       "ma",
       [
-        K(y(193), 400, 910, { scale: 0.92 }),
-        K(y(198, 2), 560, 910, { scale: 0.92, sit: !1 }),
-        K(y(199, 0.6), 560, 760, { sit: !0, scale: 0.92 }),
-        K(y(200, 0.2), 560, 760, { sit: !0, scale: 0.92 }),
-        K(y(200, 1.8), 1020, 910, { walk: !0, scale: 0.92 }),
-        K(oe(205), 1030, 910, { scale: 0.92 }),
+        K(y(193), 260, 905, { scale: 0.92 }),
+        K(y(193, 2), 480, 905, { walk: !0, scale: 0.92 }),
+        K(y(198, 2.3), 480, 905, { scale: 0.92, sit: !1 }),
+        K(y(199, 0.3), 515, 742, { walk: !0, sit: !0, scale: 0.92 }),
+        K(y(200, 0.2), 515, 742, { sit: !0, scale: 0.92 }),
+        K(y(200, 1.5), 555, 905, { walk: !0, scale: 0.92 }),
+        K(oe(205), 555, 905, { scale: 0.92 }),
       ],
       {
         talk: "rehana",
@@ -4921,17 +5030,17 @@ ct({
           [y(204), "sad"],
         ],
         gaze: [{ f0: y(199), f1: y(200, 1.6), at: "down" }],
-        pose: [xe(y(204, 0.4), y(204, 2.6), void 0, "wipe"), xe(y(205), oe(205), "reach", void 0)],
+        pose: [xe(y(204, 0.4), y(204, 2.6), void 0, "wipe"), xe(y(205), oe(205), void 0, "reach")],
       },
     ),
-    ke("narrator", [K(y(193), 1500, 925, { scale: 0.88 })], { talk: "jalal", emo: [[0, "happy"]] }),
-    ke("sohel", [K(y(193), 1650, 915, { scale: 0.9 })], { talk: "jalal", emo: [[0, "happy"]] }),
-    ke("woman1", [K(y(193), 1790, 920, { scale: 0.9 })], { talk: "jalal", emo: [[0, "happy"]] }),
-    ke("girl", [K(y(193), Vn, 975, { scale: 1 }), K(y(194, 1), 1440, 985, { walk: !0, scale: 1 })], {
+    ke("girl", [K(y(193), 1410, 935, { scale: 0.98 }), K(y(194, 1), 1355, 935, { walk: !0, scale: 0.98 })], {
       talk: "jalal",
       emo: [[0, "happy"]],
       pose: [xe(y(194, 3), y(194, 6), "wave", void 0)],
     }),
+    ke("narrator", [K(y(193), 1605, 915, { scale: 0.88 })], { talk: "jalal", emo: [[0, "happy"]] }),
+    ke("sohel", [K(y(193), 1860, 910, { scale: 0.9 })], { talk: "jalal", emo: [[0, "happy"]] }),
+    ke("woman1", [K(y(193), 2115, 915, { scale: 0.9 })], { talk: "jalal", emo: [[0, "happy"]] }),
   ],
   cues: [Ae(y(193), "hen", 0.4), Ae(y(193, 2), "door", 0.4)],
 });
@@ -4944,13 +5053,13 @@ ct({
   amb: "room",
   grade: "warm",
   cam: [
-    ee(y(206), 1100, 580, 1),
-    ee(y(207), 1300, 580, 1.25),
-    ee(y(208), 400, 560, 1.4),
-    ee(y(210), 700, 580, 1.25),
-    ee(y(212), 600, 570, 1.45),
-    ee(y(214), 450, 560, 1.55),
-    ee(oe(215), 520, 560, 1.4),
+    ee(y(206), 1120, 580, 1),
+    ee(y(207), 1340, 580, 1.24),
+    ee(y(208), 440, 560, 1.36),
+    ee(y(210), 560, 580, 1.24),
+    ee(y(212), 540, 570, 1.38),
+    ee(y(214), 460, 560, 1.46),
+    ee(oe(215), 520, 560, 1.34),
   ],
   actors: [
     ke("ma", [K(y(206), 1590, jc, { sit: !0, scale: 0.86 })], {
@@ -4961,7 +5070,7 @@ ct({
       ],
       gaze: [{ f0: y(206), f1: oe(207), at: "down" }],
     }),
-    ke("jalal", [K(y(206), 1210, 900, { scale: 0.95 }), K(y(207, 3), 1210, 900, { scale: 0.95 })], {
+    ke("jalal", [K(y(206), 1240, 900, { scale: 0.95 }), K(oe(215), 1240, 900, { scale: 0.95 })], {
       talk: "ma",
       emo: [
         [0, "tired"],
@@ -4972,10 +5081,10 @@ ct({
     ke(
       "rehana",
       [
-        K(y(206), 760, 905, { scale: 0.95 }),
-        K(y(208), 760, 905, { scale: 0.95 }),
-        K(y(208, 1.2), 330, 905, { walk: !0, scale: 0.97 }),
-        K(oe(215), 330, 905, { scale: 0.97 }),
+        K(y(206), 490, 905, { scale: 0.95 }),
+        K(y(208), 490, 905, { scale: 0.95 }),
+        K(y(208, 1.2), 350, 905, { walk: !0, scale: 0.97 }),
+        K(oe(215), 350, 905, { scale: 0.97 }),
       ],
       {
         talk: "narrator",
@@ -4996,9 +5105,10 @@ ct({
     ke(
       "narrator",
       [
-        K(y(210), Vn, 925, { scale: 0.9 }),
-        K(y(210, 3.6), 760, 925, { walk: !0, scale: 0.9 }),
-        K(oe(215), 760, 925, { scale: 0.9 }),
+        K(y(206), 820, 915, { scale: 0.9 }),
+        K(y(210), 820, 915, { scale: 0.9 }),
+        K(y(210, 1.6), 700, 915, { walk: !0, scale: 0.9 }),
+        K(oe(215), 700, 915, { scale: 0.9 }),
       ],
       {
         talk: "rehana",
@@ -5011,7 +5121,7 @@ ct({
       },
     ),
   ],
-  cues: [Ae(y(208, 2.5), "paper", 0.6), Ae(y(210, 0.4), "door", 0.5)],
+  cues: [Ae(y(208, 2.5), "paper", 0.6), Ae(y(210, 0.4), "cloth", 0.4)],
 });
 ct({
   id: "reflection",
@@ -5022,16 +5132,16 @@ ct({
   amb: "night",
   grade: "night",
   cam: [
-    ee(y(216), 1e3, 580, 1),
-    ee(y(218), 1040, 560, 1.15),
-    ee(y(220), 1060, 540, 1.3),
-    ee(y(222), 1076, 520, 1.45),
-    ee(y(224), 1076, 520, 1.6),
-    ee(y(225), 1076, 500, 1.75),
-    ee(Vr - 40, 1076, 500, 1.85),
+    ee(y(216), 1320, 540, 1.05),
+    ee(y(218), 1400, 500, 1.2),
+    ee(y(220), 1450, 470, 1.34),
+    ee(y(222), 1480, 450, 1.48),
+    ee(y(224), 1495, 435, 1.6),
+    ee(y(225), 1500, 425, 1.7),
+    ee(Vr - 40, 1500, 420, 1.78),
   ],
   actors: [
-    ke("rehana", [K(y(216), 960, 880, { sit: !0, scale: 0.92 })], {
+    ke("rehana", [K(y(216), 1500, jc, { sit: !0, scale: 0.92 })], {
       talk: "narrator",
       emo: [
         [0, "tired"],
@@ -5283,13 +5393,14 @@ const vR = ({ trolley: t }) => {
               u.jsx(je, { x: 880, y: 620, width: 240, height: 30, rx: 6, fill: "#4b79a8" }),
             ],
           }),
-        u.jsxs("g", {
-          children: [
-            u.jsx(je, { x: 1150, y: 806, width: 130, height: 22, rx: 8, fill: "#8a949c" }),
-            u.jsx(je, { x: 1164, y: 828, width: 12, height: 100, fill: "#7a848c", strokeWidth: 4 }),
-            u.jsx(je, { x: 1254, y: 828, width: 12, height: 100, fill: "#7a848c", strokeWidth: 4 }),
-          ],
-        }),
+        o &&
+          u.jsxs("g", {
+            children: [
+              u.jsx(je, { x: 1015, y: 806, width: 120, height: 22, rx: 8, fill: "#8a949c" }),
+              u.jsx(je, { x: 1029, y: 828, width: 12, height: 84, fill: "#7a848c", strokeWidth: 4 }),
+              u.jsx(je, { x: 1109, y: 828, width: 12, height: 84, fill: "#7a848c", strokeWidth: 4 }),
+            ],
+          }),
         u.jsx(vR, { f: t, trolley: !o }),
         u.jsx(ql, { cx: 960, cy: 60, r: 700, id: `hl-${r}`, color: "#f4ffe8", k: 0.35 }),
       ],
@@ -5564,11 +5675,11 @@ const vR = ({ trolley: t }) => {
       ],
     }),
   kR = ({ f: t, variant: r = "day" }) => {
-    const o = r === "night" || r === "net",
+    const o = r === "night" || r === "net" || r === "sick",
       i = r === "evening",
       s = 1 + Math.sin(t / 5.5) * 0.04 + Math.sin(t / 2.3) * 0.02,
       c = o ? "#cdbba2" : i ? "#e3cdb0" : Oe.wall,
-      m = r === "net" || r === "night",
+      m = r === "net" || r === "night" || r === "sick",
       p = r === "shelf";
     return u.jsxs("g", {
       children: [
@@ -5711,41 +5822,59 @@ const vR = ({ trolley: t }) => {
         }),
         u.jsxs("g", {
           children: [
-            u.jsx(je, { x: 1380, y: 560, width: 420, height: 40, rx: 6, fill: "#8a5a38" }),
-            u.jsx(je, { x: 1390, y: 600, width: 26, height: 170, fill: "#7a4b2e" }),
-            u.jsx(je, { x: 1764, y: 600, width: 26, height: 170, fill: "#7a4b2e" }),
-            u.jsx(je, { x: 1380, y: 510, width: 420, height: 56, rx: 10, fill: "#e8b6b0" }),
+            u.jsx(je, { x: 1310, y: 560, width: 500, height: 40, rx: 6, fill: "#8a5a38" }),
+            u.jsx(je, { x: 1322, y: 600, width: 26, height: 170, fill: "#7a4b2e" }),
+            u.jsx(je, { x: 1774, y: 600, width: 26, height: 170, fill: "#7a4b2e" }),
+            u.jsx(je, { x: 1310, y: 510, width: 500, height: 56, rx: 10, fill: "#e8b6b0" }),
             u.jsx("path", {
-              d: "M 1400,530 H 1780 M 1400,548 H 1780",
+              d: "M 1330,530 H 1790 M 1330,548 H 1790",
               stroke: "#fff",
               strokeWidth: 4,
               opacity: 0.35,
               strokeDasharray: "22 14",
             }),
-            u.jsx(je, { x: 1400, y: 470, width: 120, height: 50, rx: 22, fill: "#fffaf0" }),
+            u.jsx(je, { x: 1330, y: 470, width: 140, height: 50, rx: 22, fill: "#fffaf0" }),
+            u.jsxs("g", {
+              children: [
+                u.jsx("path", {
+                  d: "M 1146,796 L 1160,876 L 1220,876 L 1234,796 Z",
+                  fill: "#c89b62",
+                  stroke: te,
+                  strokeWidth: 4.5,
+                  strokeLinejoin: "round",
+                }),
+                u.jsx("path", {
+                  d: "M 1152,824 L 1228,824 M 1156,850 L 1224,850 M 1166,798 L 1214,874 M 1214,798 L 1166,874",
+                  stroke: te,
+                  strokeWidth: 2.5,
+                  opacity: 0.35,
+                }),
+                u.jsx(je, { x: 1138, y: 778, width: 104, height: 22, rx: 9, fill: "#d9b079", strokeWidth: 4.5 }),
+              ],
+            }),
             m &&
               u.jsxs("g", {
                 children: [
                   u.jsx("path", {
-                    d: "M 1360,150 L 1820,150 L 1840,560 L 1340,560 Z",
+                    d: "M 1300,150 L 1825,150 L 1845,560 L 1280,560 Z",
                     fill: "#f4f1ff",
-                    opacity: 0.28,
+                    opacity: 0.24,
                     stroke: te,
                     strokeWidth: 3,
-                    strokeOpacity: 0.45,
+                    strokeOpacity: 0.4,
                   }),
-                  u.jsx("path", { d: "M 1360,150 H 1820", stroke: te, strokeWidth: 6 }),
+                  u.jsx("path", { d: "M 1300,150 H 1825", stroke: te, strokeWidth: 6 }),
                   [0, 1, 2, 3, 4, 5, 6].map((h) =>
                     u.jsx(
                       "line",
                       {
-                        x1: 1360 + h * 76,
+                        x1: 1300 + h * 86,
                         y1: 150,
-                        x2: 1340 + h * 83,
+                        x2: 1280 + h * 92,
                         y2: 560,
                         stroke: te,
                         strokeWidth: 2,
-                        opacity: 0.18,
+                        opacity: 0.16,
                       },
                       h,
                     ),
@@ -5806,16 +5935,42 @@ const vR = ({ trolley: t }) => {
     });
   },
   CR = ({ variant: t = "day" }) =>
-    t !== "night" && t !== "net"
+    t !== "night" && t !== "net" && t !== "sick"
       ? null
-      : u.jsx("g", {
-          opacity: 0.55,
-          children: u.jsx("path", {
-            d: "M 1300,-20 L 1330,1100",
-            stroke: "#f4f1ff",
-            strokeWidth: 4,
-            opacity: 0.35,
-          }),
+      : u.jsxs("g", {
+          children: [
+            t === "sick" &&
+              u.jsxs("g", {
+                children: [
+                  u.jsx("path", {
+                    d: "M 1465,456 Q 1620,432 1796,462 L 1806,562 L 1455,562 Q 1450,510 1465,456 Z",
+                    fill: "#c57657",
+                    stroke: te,
+                    strokeWidth: 5,
+                    strokeLinejoin: "round",
+                  }),
+                  u.jsx("path", {
+                    d: "M 1478,486 H 1792 M 1474,516 H 1798 M 1472,542 H 1800",
+                    stroke: "#fbe7cc",
+                    strokeWidth: 3,
+                    opacity: 0.55,
+                    strokeDasharray: "14 10",
+                  }),
+                  u.jsx("path", {
+                    d: "M 1465,456 L 1492,456 L 1482,562 L 1455,562 Z",
+                    fill: "#e6b88a",
+                    stroke: te,
+                    strokeWidth: 4,
+                  }),
+                ],
+              }),
+            u.jsx("path", {
+              d: "M 1290,-20 L 1320,1100",
+              stroke: "#f4f1ff",
+              strokeWidth: 4,
+              opacity: 0.2,
+            }),
+          ],
         }),
   ER = ({ f: t }) => {
     const r = 1 + Math.sin(t / 3.1) * 0.12 + Math.sin(t / 5.3) * 0.08;
@@ -6220,8 +6375,45 @@ const vR = ({ trolley: t }) => {
             }),
           ),
         }),
-        u.jsx(yc, { style: { background: N.bg, mixBlendMode: N.blend } }),
-        u.jsx(rR, { f: o, head: D, accent: (_) => TR[_] }),
+        u.jsx("div", {
+          style: {
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: $n,
+            height: Pn,
+            transformOrigin: "0 0",
+            transform: E(1.32),
+            pointerEvents: "none",
+          },
+          children: F(
+            u.jsx("g", {
+              opacity: 0.22,
+              children: [0, 1, 2, 3, 4].map((_) => {
+                const mx = (220 + _ * 390 + Math.sin((o + _ * 47) / 75) * 36) % 2020 - 50,
+                  my = 140 + ((_ * 173) % 720) + Math.cos((o + _ * 31) / 64) * 24;
+                return u.jsx(
+                  "circle",
+                  {
+                    cx: mx,
+                    cy: my,
+                    r: 3 + (_ % 3) * 1.4,
+                    fill: t.grade === "cold" ? "#e8f6ff" : "#fff4d2",
+                  },
+                  _,
+                );
+              }),
+            }),
+          ),
+        }),
+        u.jsx(yc, { style: { background: N.bg, mixBlendMode: N.blend, pointerEvents: "none" } }),
+        (t.inserts ?? []).map((h, v) => u.jsx(sR, { f: o, ins: h, letterUnit: NR(o) }, v)),
+        u.jsx(rR, {
+          f: o,
+          head: D,
+          accent: (_) => TR[_],
+          hideCap: (t.inserts ?? []).some((h) => h.kind === "end" && o >= h.f0 && o <= h.f1 + 16),
+        }),
       ],
     });
   },
@@ -6297,7 +6489,6 @@ const vR = ({ trolley: t }) => {
           style: { opacity: p },
           children: [
             u.jsx(LR, { sc: s, si: i, f: o, p: r }),
-            (s.inserts ?? []).map((h, v) => u.jsx(sR, { f: o, ins: h, letterUnit: NR(o) }, v)),
             r.grain &&
               u.jsx("svg", {
                 width: $n,

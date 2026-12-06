@@ -61,7 +61,12 @@ const pcm=Buffer.alloc(44+total*2);
 pcm.write('RIFF',0);pcm.writeUInt32LE(36+total*2,4);pcm.write('WAVEfmt ',8);pcm.writeUInt32LE(16,16);pcm.writeUInt16LE(1,20);pcm.writeUInt16LE(1,22);pcm.writeUInt32LE(SR,24);pcm.writeUInt32LE(SR*2,28);pcm.writeUInt16LE(2,32);pcm.writeUInt16LE(16,34);pcm.write('data',36);pcm.writeUInt32LE(total*2,40);
 for(let i=0;i<total;i++){const v=Math.tanh(out[i]*1.0);pcm.writeInt16LE(Math.round(v*32767*0.95),44+i*2)}
 fs.writeFileSync(__dirname+'/master.wav',pcm);
-const ff=require('ffmpeg-static');
-execFileSync(ff,['-y','-i',__dirname+'/master.wav','-ac','1','-ar','24000','-c:a','libmp3lame','-b:a','40k',__dirname+'/../src/assets/narration.mp3'],{stdio:'inherit'});
+let ff;
+try { ff = require('ffmpeg-static'); } catch { ff = null; }
+if (ff) {
+  execFileSync(ff,['-y','-i',__dirname+'/master.wav','-ac','1','-ar','24000','-c:a','libmp3lame','-b:a','96k',__dirname+'/../src/assets/narration.mp3'],{stdio:'inherit'});
+} else {
+  execFileSync('npx',['remotion','ffmpeg','-y','-i',__dirname+'/master.wav','-ac','1','-ar','24000','-c:a','libmp3lame','-b:a','96k',__dirname+'/../src/assets/narration.mp3'],{stdio:'inherit'});
+}
 console.log(fs.statSync(__dirname+'/../src/assets/narration.mp3').size);
 // narration-only
